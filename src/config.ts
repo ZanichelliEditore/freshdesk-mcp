@@ -198,7 +198,12 @@ function describeIssues(issues: z.core.$ZodIssue[]): string[] {
   });
 }
 
-function loadTeamConfig(path: string | undefined): TeamConfig {
+/**
+ * The team file at `path` read and validated, or the defaults when undefined.
+ * Throws `ConfigError`. Exported for `make mcpb-internal` (T-095), which
+ * validates the file it bakes in with this same schema.
+ */
+export function loadTeamConfig(path: string | undefined): TeamConfig {
   if (path === undefined) return teamSchema.parse({});
 
   let text: string;

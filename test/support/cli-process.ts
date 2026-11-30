@@ -9,10 +9,15 @@
 // os.tmpdir(), offline, with no lifecycle scripts, and an env of PATH and a
 // HOME, npm cache and global config under os.tmpdir() too, so it reads no
 // ~/.npmrc (no token) and writes nothing outside the temporary directories.
+// And it runs git (T-095): `git init -q` and, through `make mcpb-internal`'s
+// own runner, `git rev-parse --git-dir`, each in a directory under
+// os.tmpdir(), with an env of PATH, LC_ALL=C and a HOME under os.tmpdir().
 import { execFileSync, spawnSync } from "node:child_process";
 import { realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative } from "node:path";
+import { runGit } from "../../scripts/mcpb-internal/git.js";
+import type { Git } from "../../scripts/mcpb-internal/guards.js";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const REFUSED_ENV = ["FRESHDESK_API_KEY", "FRESHDESK_HOST_OVERRIDE"];
@@ -103,4 +108,26 @@ export function packDryRun(dir: string, home: string): unknown {
     { cwd: out, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 60_000 },
   );
   return JSON.parse(json);
+}
+
+/**
+ * `git init -q` in `dir` (T-095), with an env of PATH, LC_ALL=C and `home` as
+ * HOME, so no ~/.gitconfig is read. Both must be under os.tmpdir().
+ */
+export function gitInit(dir: string, home: string): void {
+  const env: Record<string, string> = { HOME: underTmp(home), LC_ALL: "C" };
+  if (process.env.PATH !== undefined) env.PATH = process.env.PATH;
+  execFileSync("git", ["init", "-q"], { cwd: underTmp(dir), env, stdio: "pipe", timeout: 20_000 });
+}
+
+/**
+ * `make mcpb-internal`'s own git runner (scripts/mcpb-internal/git.ts), which
+ * runs `git rev-parse --git-dir`, wrapped so it runs only in a directory under
+ * os.tmpdir(), with the caller's env but `home`, also under it, as HOME and
+ * `path` as PATH: the test's own by default, an empty directory to show git
+ * missing.
+ */
+export function tmpGit(home: string, path = process.env.PATH ?? ""): Git {
+  const gitHome = underTmp(home);
+  return (cwd, env) => runGit(underTmp(cwd), { ...env, HOME: gitHome, PATH: path });
 }

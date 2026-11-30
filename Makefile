@@ -4,7 +4,7 @@ ifneq ($(filter 0 1 2 3,$(firstword $(subst ., ,$(MAKE_VERSION)))),)
 $(error GNU Make 4 or later is required, this is $(MAKE_VERSION). On macOS: brew install make, then put its gnubin directory first in PATH, e.g. export PATH="$$(brew --prefix make)/libexec/gnubin:$$PATH", or run gmake instead of make)
 endif
 
-.PHONY: help install bootstrap lint format format-check typecheck test build quality rfc-sync improvement smoke smoke-probes smoke-date-probes smoke-core smoke-order-probe smoke-write smoke-send account-patterns-range mcpb
+.PHONY: help install bootstrap lint format format-check typecheck test build quality rfc-sync improvement smoke smoke-probes smoke-date-probes smoke-core smoke-order-probe smoke-write smoke-send account-patterns-range mcpb mcpb-internal
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z0-9_.-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /  /'
@@ -57,6 +57,17 @@ mcpb: ## build the public .mcpb into build/ from manifest.json, dist/ and produc
 	rm $(MCPB_STAGE)/package.json $(MCPB_STAGE)/package-lock.json
 	node_modules/.bin/mcpb pack $(MCPB_STAGE) $(MCPB_OUT)
 	python3 tools/checks/mcpb_listing.py $(MCPB_OUT) package-lock.json
+
+# The internal bundle's refusals on TEAM_CONFIG (T-095; RFC 2026-11-27-mcpb-bundle
+# decisions 6 to 8): inside a git working tree or git cannot say, invalid for the
+# server's schema, toolsets outside scripts/mcpb-internal/toolsets.ts. Compiled
+# out of the tree like the smoke. Download, hash check and repack: T-103.
+MCPB_INTERNAL_OUT := node_modules/.cache/freshdesk-mcp-mcpb-internal
+mcpb-internal: export override TEAM_CONFIG := $(value TEAM_CONFIG)
+mcpb-internal: ## the internal bundle's refusals on a team config (maintainer; TEAM_CONFIG=<path>): the refusal, or "TEAM_CONFIG passes"
+	node_modules/.bin/tsc -p tsconfig.mcpb-internal.json
+	printf '{"type":"module"}\n' > $(MCPB_INTERNAL_OUT)/package.json
+	node --no-experimental-detect-module $(MCPB_INTERNAL_OUT)/scripts/mcpb-internal/cli.js
 
 # Compiled out of the tree (tsconfig.smoke.json), then run. Never in `quality` or CI.
 # Node stops looking for package.json at node_modules/, so the out dir gets its

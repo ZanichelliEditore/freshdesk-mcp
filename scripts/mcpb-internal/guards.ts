@@ -1,0 +1,90 @@
+// The refusals of `make mcpb-internal` (RFC 2026-11-27-mcpb-bundle decisions
+// 6 to 8, T-095), checked before any bundle is touched. `checkTeamConfig`
+// throws a RefusalError on the first refusal and returns the validated
+// config otherwise:
+//   1. GIT_DIR or GIT_WORK_TREE set in the caller's env: refused.
+//   2. TEAM_CONFIG's real path (symlinks followed) inside a git working tree:
+//      refused. Only git's "not a git repository" (exit 128) counts as
+//      outside; any other answer, exit 0 included (a work tree, a .git
+//      directory, a bare repository), and any error (git missing, dubious
+//      ownership) refuses.
+//   3. The file the server's own schema (src/config.ts) rejects: refused.
+//   4. A `toolsets` entry outside the tracked list (./toolsets.ts, OD-40):
+//      refused. Changing that list is a reviewed commit, not a build option.
+// Git is started by the injected `git` (./git.ts in the real run), so this
+// module starts no process.
+
+import { realpathSync } from "node:fs";
+import { dirname } from "node:path";
+import { ConfigError, loadTeamConfig, type TeamConfig } from "../../src/config.js";
+
+export class RefusalError extends Error {
+  override name = "RefusalError";
+}
+
+/** What one `git rev-parse --git-dir` gave: its exit status and stderr, or a spawn error code. */
+export interface GitRun {
+  status: number | null;
+  stderr: string;
+  error?: string;
+}
+
+export type Git = (cwd: string, env: NodeJS.ProcessEnv) => GitRun;
+
+const MOVED_SEARCH = ["GIT_DIR", "GIT_WORK_TREE"];
+
+/** TEAM_CONFIG's real path; refused when it is inside a git working tree or git cannot say. */
+export function checkOutsideGit(path: string, env: NodeJS.ProcessEnv, git: Git): string {
+  const set = MOVED_SEARCH.filter((name) => env[name] !== undefined);
+  if (set.length > 0) {
+    throw new RefusalError(`Refused: ${set.join(" and ")} set; unset it and run again.`);
+  }
+  let real: string;
+  try {
+    real = realpathSync(path);
+  } catch (err) {
+    const code = /^E[A-Z]+$/.exec(String((err as NodeJS.ErrnoException).code))?.[0];
+    throw new RefusalError(
+      `Refused: cannot resolve TEAM_CONFIG ${path}${code ? `: ${code}` : ""}.`,
+    );
+  }
+  const run = git(dirname(real), env);
+  if (run.status === 128 && run.stderr.startsWith("fatal: not a git repository")) return real;
+  if (run.status === 0) {
+    throw new RefusalError(
+      `Refused: TEAM_CONFIG ${real} is inside a git working tree; keep it outside any (OD-39).`,
+    );
+  }
+  const why = run.error ?? `git exit ${run.status ?? "none"}: ${run.stderr.split("\n")[0]}`;
+  throw new RefusalError(
+    `Refused: cannot tell whether TEAM_CONFIG ${real} is outside any git working tree (${why}).`,
+  );
+}
+
+/** The file validated with the server's schema, its toolsets within `allowed`. */
+export function checkSchemaAndToolsets(path: string, allowed: readonly string[]): TeamConfig {
+  let team: TeamConfig;
+  try {
+    team = loadTeamConfig(path);
+  } catch (err) {
+    if (err instanceof ConfigError) throw new RefusalError(`Refused: ${err.message}`);
+    throw err;
+  }
+  const outside = team.toolsets.filter((name) => !allowed.includes(name));
+  if (outside.length > 0) {
+    throw new RefusalError(
+      `Refused: toolsets ${outside.join(", ")} not in scripts/mcpb-internal/toolsets.ts.`,
+    );
+  }
+  return team;
+}
+
+/** Every refusal, in order; the validated config of the real path when none applies. */
+export function checkTeamConfig(
+  path: string,
+  env: NodeJS.ProcessEnv,
+  git: Git,
+  allowed: readonly string[],
+): TeamConfig {
+  return checkSchemaAndToolsets(checkOutsideGit(path, env, git), allowed);
+}

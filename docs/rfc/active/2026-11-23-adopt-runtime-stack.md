@@ -251,6 +251,13 @@ npm config paths under `os.tmpdir()`: it reads no `~/.npmrc`, writes no
 tarball and nothing outside the temporary directories, runs no lifecycle
 script and asks no registry. The decision is unchanged.
 
+Note (2026-11-30, T-095): the same file may also run git: `git init -q`,
+and `git rev-parse --git-dir` through `make mcpb-internal`'s own runner
+(`scripts/mcpb-internal/git.ts`), each in a directory under `os.tmpdir()`,
+with a `HOME` under `os.tmpdir()` (no `~/.gitconfig` read) and `LC_ALL=C`.
+No other test file may import that runner (lint, by path). Git opens no
+connection here. The decision is unchanged.
+
 ## Appendix: check scripts
 
 Run with `node <script> <dir>`, where `<dir>` holds an `npm i undici@<v>`

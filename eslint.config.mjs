@@ -19,8 +19,14 @@ const networkModules = [
 ].flatMap((name) => (name === "undici" ? [name] : [name, `node:${name}`]));
 const noNetworkInTests =
   "Tests must not open real connections (RFC 2026-11-23 rule 4): use test/support/mock-dispatcher.ts.";
-/** The test/** import ban over `modules`, plus cli.ts. */
-const testImportBan = (modules) => [
+/** `make mcpb-internal`'s git runner starts a process: tests reach it through cli-process.ts. */
+const gitRunnerBan = {
+  group: ["**/mcpb-internal/git", "**/mcpb-internal/git.js", "**/mcpb-internal/git.ts"],
+  message:
+    "Tests start git only through test/support/cli-process.ts (RFC 2026-11-23, note of 2026-11-30).",
+};
+/** The test/** import ban over `modules`, plus cli.ts, plus the git runner unless `gitRunner`. */
+const testImportBan = (modules, { gitRunner = false } = {}) => [
   "error",
   {
     paths: modules.map((name) => ({ name, message: noNetworkInTests })),
@@ -31,6 +37,7 @@ const testImportBan = (modules) => [
         message:
           "Tests must not import cli.ts, which builds the real Agent (RFC 2026-11-23 rule 2).",
       },
+      ...(gitRunner ? [] : [gitRunnerBan]),
     ],
   },
 ];
@@ -372,13 +379,14 @@ export default tseslint.config(
   },
   {
     // The one file under test/ that may start a process: Node itself, on the
-    // built cli (T-019), and `npm pack --dry-run` offline (T-038; RFC
-    // 2026-11-23, notes of 2026-11-24). Exempt from the child_process ban,
-    // and from nothing else.
+    // built cli (T-019), `npm pack --dry-run` offline (T-038; RFC
+    // 2026-11-23, notes of 2026-11-24) and git (T-095, note of 2026-11-30).
+    // Exempt from the child_process and git-runner bans, and from nothing else.
     files: ["test/support/cli-process.ts"],
     rules: {
       "no-restricted-imports": testImportBan(
         networkModules.filter((name) => !name.endsWith("child_process")),
+        { gitRunner: true },
       ),
     },
   },

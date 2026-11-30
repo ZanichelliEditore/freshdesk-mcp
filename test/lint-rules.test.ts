@@ -76,6 +76,19 @@ describe("eslint: test/** network import ban (RFC rule 4)", () => {
     },
   );
 
+  it.each([
+    'import { runGit } from "../../scripts/mcpb-internal/git.js";',
+    'import "../scripts/mcpb-internal/git";',
+    'import "../scripts/mcpb-internal/git.ts";',
+  ])(
+    "lets test/support/cli-process.ts, and no other file, import the git runner: %s",
+    async (code) => {
+      expect(await ruleIds(code, "test/support/cli-process.ts")).toEqual([]);
+      expect(await ruleIds(code, "test/support/other.ts")).toEqual(["no-restricted-imports"]);
+      expect(await ruleIds(code, "test/mcpb-internal.test.ts")).toEqual(["no-restricted-imports"]);
+    },
+  );
+
   it.each(networkImports.filter((code) => !code.includes("child_process")))(
     "still refuses in test/support/cli-process.ts %s",
     async (code) => {

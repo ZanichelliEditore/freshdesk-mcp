@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": ".",
+    "outDir": "node_modules/.cache/freshdesk-mcp-mcpb-internal"
+  },
+  "include": ["scripts/mcpb-internal/cli.ts"]
+}
