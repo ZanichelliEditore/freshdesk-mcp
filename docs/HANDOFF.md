@@ -4,59 +4,64 @@
 (commits, `path::test`, run URLs); don't narrate. An empty section says
 "none".*
 
-- **Written:** `2026-11-30T10:10:14+01:00`
-- **Describes commit:** `1012a1f` (handoff command: gh run list needs the
-  full SHA; owner's request after T-093's stamp `a1025b0`), pushed to
-  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
-  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46391814800
-  (workflow `quality`, success). Before it: `54f3696` (T-093 handoff)
-  green, https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46388244176;
-  `eba0f0c` (T-093 code) green,
-  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46388140784.
-  `.claude/commands/handoff.md` step 8 now passes the full SHA: a short
-  one lists no run and gives no error (journal 2026-11-30).
+- **Written:** `2026-11-30T10:53:55+01:00`
+- **Describes commit:** `<hash>` (T-092 handoff). **CI:** `<filled by
+  the stamp commit>`.
 
-- **Current task:** T-093 (unset `user_config` reaches the server as
-  unset), done (2026-11-30). Started from `8d8dbd8`. Code `eba0f0c`;
-  task file "Done" lists the tests.
+- **Current task:** T-092 (`manifest.json`, mcpb pin, `make mcpb`), done
+  (2026-11-30). Started from `cb62abd`. Code `4a63323`, `9247f26`,
+  review fixes `b9261df`; task file "Done" lists tests and the
+  `make mcpb` run.
 
-- **Next action:** `/pickup` takes T-092 (first `todo`, depends on T-093
-  `done`): `docs/tasks/T-092-manifest-make-mcpb.md`. Its manifest's two
-  optional fields must be keyed `team_config` and `export_dir`.
+- **Next action:** `/pickup` takes T-102 (first `todo` in row order,
+  depends on T-092 `done`): `docs/tasks/T-102-desktop-real-bundle-check.md`.
+  An owner-installs spike: build with `make mcpb`
+  (`build/freshdesk-mcp.mcpb`).
 
-- **Read before anything else:** `docs/journal.md` 2026-11-30, the T-093
-  entry (field keys chosen by the owner).
+- **Read before anything else:** T-092 task file, "Owner's answers
+  (2026-11-30)" and "Open doubts"; `docs/journal.md` 2026-11-30, the
+  three T-092 entries.
 
-- **Reviews:** one full round, R1 = `eba0f0c`, range `8d8dbd8..eba0f0c`;
-  no scoped round (the one fix was a doc line, no mechanism changed).
-  All three quoted base, HEAD, `--stat` and trailer correctly.
-  - `code-reviewer`: 4 findings. (1) `docs/architecture/overview.md:76`
-    stale: fixed in the handoff commit. (2) field keys unstated: owner's
-    choice, recorded in the task file, journal and here. (3) DOMAIN/KEY
-    guard shows "never unset", not the error: noted in "Done". (4)
-    `--export-dir` test out of scope: kept, pins RFC decision 1's reason.
-    It made two Bash calls (a no-op and a read-only `git grep`) against
-    its brief.
-  - `security-reviewer`: no findings; exact match fails closed.
-  - `compliance-reviewer`: wireframes `none`, nothing to check.
+- **Reviews:** R1 = `9247f26`. Full round `cb62abd..9247f26`; scoped
+  round `9247f26..b9261df`. All quotes (base, HEAD, `--stat`, trailer)
+  matched in both rounds.
+  - `code-reviewer`, full: 6. (1) `npx mcpb` could fetch an unpinned
+    package: fixed (`node_modules/.bin`). (2) `.bin/` entries refused:
+    dismissed, real bundle has none and refusing fails closed. (3)
+    `optional` lock entries: none in the lock, parked. (4) no `make mcpb`
+    evidence: recorded in task "Done". (5) PLAN row "`args` empty": left
+    for `/decompose` (see Open doubts). (6) `$zod`: fixed. Scoped: no
+    findings, 3 parked. Made one no-op Bash call per round against its
+    brief.
+  - `security-reviewer`, full: 2 medium, 2 low. (1) `npx`: fixed as
+    above. (2) `..`, nested `node_modules`: fixed with tests. (3)
+    symlinks: fixed with tests. (4) zod 4 under mcpb: no fix, open doubt.
+    Scoped: no findings, 3 parked.
+  - `compliance-reviewer`: wireframes `none`, both rounds.
+  - Parked items: `docs/improvements.md` entry `b9261df`.
 
 - **Proposed plan changes:** none new. Pending: proposed T-101
   (2026-11-27).
 
 - **Open doubts:**
-  - `team_config` / `export_dir` live only in `src/config.ts` and its test
-    until T-092 ties the manifest to them (mismatch fails closed).
-  - `.claude/commands/handoff.md` hash differs from `.faigo.json`: a faigo
-    `update` must keep the skip-CI suffix (journal 2026-11-30).
-  - Carried: T-102's recheck method changed after the scoped round,
+  - mcpb 2.1.2 on zod 4 via `overrides`: only `validate` and `pack`
+    exercised; T-102 is the first real install.
+  - `args` `${__dirname}/dist/cli.js`: expansion in `args` unmeasured
+    until T-102. PLAN's T-092 row still says "`args` empty" (owner's
+    reading in the task file).
+  - Carried: `.claude/commands/handoff.md` hash differs from
+    `.faigo.json` (keep the skip-CI suffix and full SHA on a faigo
+    `update`); T-102's recheck method changed after its scoped round,
     unreviewed; a `${__dirname}` fallback row goes before T-103 and T-098
     if T-102 finds no expansion; `fwd_emails` before T-098 (T-100); send
     RFC's stale A-lines (T-087, T-100); public note to ticket CCs (T-087).
 
-- **Dead ends:** none.
+- **Dead ends:** `npm exec --no` instead of `npx`: still queries the
+  registry (journal 2026-11-30).
 
 - **Known red:** none.
 
-- **Checkpoint:** `make quality` exit 0 at `eba0f0c`'s tree: Vitest
-  "Test Files 58 passed (58)", "Tests 4837 passed (4837)";
-  `tools/checks` "Ran 138 tests", OK.
+- **Checkpoint:** `make quality` exit 0 at `b9261df`'s tree: Vitest
+  "Test Files 59 passed (59)", "Tests 4844 passed (4844)";
+  `tools/checks` "Ran 150 tests", OK. `make mcpb`: "bundle ok:
+  manifest.json, dist/, 4 production packages".
