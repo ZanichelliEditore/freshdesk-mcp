@@ -5,7 +5,10 @@
 "none".*
 
 - **Written:** `2026-11-30T16:34:01+01:00`
-- **Describes commit:** `<hash>` (filled at stamp). **CI:** `<filled at stamp>`.
+- **Describes commit:** `219019e` (T-106 handoff), pushed to
+  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46451956888
+  (workflow `quality`, success).
 
 - **Current task:** `/decompose T-106` (a plan session), done
   (2026-11-30). Started from `7acf935`. T-106 sized from `proposed` to
