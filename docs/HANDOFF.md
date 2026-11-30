@@ -5,7 +5,10 @@
 "none".*
 
 - **Written:** `2026-11-30T12:59:12+01:00`
-- **Describes commit:** `<hash>` (T-095 handoff). **CI:** `<run>`
+- **Describes commit:** `5350f29` (T-095 handoff), pushed to
+  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46414432658
+  (workflow `quality`, success).
 
 - **Current task:** T-095 (`make mcpb-internal`: the refusals), done
   (2026-11-30). Started from `68727e7`. Work `a12a9f3`, pre-review fixes
