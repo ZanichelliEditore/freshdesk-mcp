@@ -2,7 +2,7 @@
 
 - **Type:** spike
 - **Phase:** M4
-- **Status:** todo
+- **Status:** done (2026-11-30)
 - **Depends on:** T-092
 - **Created:** 2026-11-30
 
@@ -87,11 +87,13 @@ and a scratchpad variant of it. Nothing of either tracked; two random
 dummy keys, typed in the install form only, never in a manifest.
 
 - Desktop `7.37095.0` (bc368c), macOS `27.2.1`, arm64: yes.
-- Electron present: yes. Node `24.22.3` (meets `>=22.19`): yes. Desktop
-  log for the real bundle: "Using built-in Node.js for MCP server" and
-  "Using UtilityProcess ... isUsingBuiltInNodeForMcp is true and
-  compatibility matrix is not specified"; the version from the variant's
-  probe on stderr (`main.log`, `[UtilityProcess stderr]`).
+- Electron present: yes. Node `24.22.3` (meets `>=22.19`): yes. Both
+  from the variant's probe on stderr (`main.log`, `[UtilityProcess
+  stderr]`: `node=24.22.3 electron=present`). For the real bundle the
+  Desktop log says "Using built-in Node.js for MCP server" and "Using
+  UtilityProcess ... isUsingBuiltInNodeForMcp is true and compatibility
+  matrix is not specified", the same lines as for the variant; that it
+  runs the same Node is inferred from that, not probed.
 - Install: two dialogs (the unsigned text below, then "Do you want to
   install Freshdesk MCP? ... Cancel / Install"); the server lands
   **Disabled** with a Configure button; edited later from Settings →
@@ -103,18 +105,33 @@ dummy keys, typed in the install form only, never in a manifest.
   - `~/Library/Logs/Claude`: 12 files, 0 / 0 / 0 / 0 / 0.
   - Also 0 in `~/Library/Preferences/com.anthropic.claudefordesktop.plist`
     and the two `~/Library/Caches/com.anthropic.claudefordesktop*` folders.
-  - Compressed and not decoded, searched raw only (listed by the script):
-    LevelDB `.ldb` under `Session Storage`, `Local Storage`, `IndexedDB`
-    (12 + 1) and four `vm_bundles/*.zst`.
+  - Compressed and not decoded, searched raw only (listed by the script,
+    17): LevelDB `.ldb`, 5 under `Session Storage`, 5 under
+    `Local Storage/leveldb`, 3 under `IndexedDB` stores (claude.ai,
+    `WebStorage`, one `Partitions` store); and four `vm_bundles/*.zst`.
+    Accepted under the acceptance's "compressed files ... listed" clause,
+    not as "not checked"; a raw search likely, not surely, sees a key
+    inside a Snappy block (Open doubts).
   - The installed `manifest.json` searched with the rest: 0.
-- Dummy key B by reconfigure, then recheck: same folders, 20800 and 12
-  files, all forms 0, exit 0; key A searched again: 0 (no leftover).
+  - The server was running with key A when searched: Desktop's server
+    log shows a start at 11:17:44 (+01:00), the search ran at 11:18:50.
+- Dummy key B by reconfigure (server restarted 11:21:55), then recheck
+  at 11:22:40, exit 0:
+  - `~/Library/Application Support/Claude`: 20800 files, 0 / 0 / 0 / 0 / 0;
+    15 compressed files searched raw only.
+  - `~/Library/Logs/Claude`: 12 files, 0 / 0 / 0 / 0 / 0.
+  - The plist and the two Caches folders: 0 / 0 / 0 / 0 / 0.
+  - Key A searched again over the same places: all 0 (no leftover).
 - Where the key is kept: found. The extension's settings file under
   `~/Library/Application Support/Claude/Claude Extensions Settings/`
-  holds `userConfig.api_key` as `__encrypted__:` + ciphertext (62
-  characters), `domain` in clear; the keychain holds service
-  `Claude Safe Storage` (Electron `safeStorage`), listed by name only.
-  Same shape after the reconfigure.
+  holds `userConfig.api_key` as `__encrypted__:` + base64 (62
+  characters, same with A and B), `domain` in clear. The base64 decodes
+  to 35 bytes: `v10` (Electron `safeStorage` on macOS) + 32 bytes, two
+  AES blocks, which fits a 20-character key; not hex (that would be 40
+  characters). The `v10` decode was done after the real-key reconfigure,
+  on that value, also 62 characters. A keychain service
+  `Claude Safe Storage` exists (listed by name, exit 0); that it holds
+  this ciphertext's encryption key is Electron's design, not measured.
 - SPEC.md §10's key line updated to this.
 - One `core` read with the real key (`count_tickets`, a new chat): yes,
   a number, no error. No value recorded. Also proves the reconfigure
@@ -135,17 +152,33 @@ dummy keys, typed in the install form only, never in a manifest.
 - No account value tracked: yes (domain and key named by role only).
 - Cleanup: variant uninstalled; the public bundle left installed and
   enabled with the real key (owner's choice).
+- Commits: `edce32f` (results), then review fixes and the handoff
+  commit. `make quality` exit 0 at `edce32f`'s tree, 2026-11-30: Vitest
+  "Test Files 59 passed (59)", "Tests 4844 passed (4844)";
+  `tools/checks` "Ran 150 tests", OK; gitleaks Passed.
 
 ## Dead ends
-none
+- The real server logs nothing on start, so Node and Electron were not
+  readable from the real bundle's run; a probe entry in the variant
+  (`probe.mjs`, then `import("./dist/cli.js")`) gave them. Its stderr
+  lands in `~/Library/Logs/Claude/main.log` as `[UtilityProcess
+  stderr]`, not in the server's own `mcp-server-*.log`.
 
 ## Open doubts
-none
+- LevelDB `.ldb` (Snappy) and `vm_bundles/*.zst` searched raw, not
+  decoded: a short random key usually stays a literal in Snappy, so
+  "likely seen", not proved. Decoding needs a new tool (a LevelDB or
+  Snappy reader; `zstd`). (code- and security-reviewer, 2026-11-30)
+- Hex and URL-encoded forms not searched; the `v10` decode rules them
+  out for the settings field only.
+- Places outside the searched folders not searched: the unified log,
+  `/private/var/folders`, `~/Library/Saved Application State`.
+- Desktop's own UI paths (Settings → Customize → Connectors; installs
+  Disabled) are as of Desktop `7.37095.0`; T-097 should quote them with
+  that version.
 
 ## Context pressure
-low | ok | tight | overflowed — and, if tight or overflowed, how it should
-have been split.
+ok
 
 ## Next action
-Only if the status is still `doing`: the exact first step for the next
-session.
+none (done).
