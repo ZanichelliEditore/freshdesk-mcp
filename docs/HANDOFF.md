@@ -5,8 +5,10 @@
 "none".*
 
 - **Written:** `2026-11-30T15:30:29+01:00`
-- **Describes commit:** `<hash>` (T-098 handoff), pushed to
-  `ZanichelliEditore/freshdesk-mcp`. **CI:** `<filled at stamp>`.
+- **Describes commit:** `e755137` (T-098 handoff), pushed to
+  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46439863372
+  (workflow `quality`, success).
 
 - **Current task:** T-098 (1.0.0: version, CHANGELOG, tag), done
   (2026-11-30). Started from `9169b46`. Work `cf0d4b4`, `499ca57`, then
