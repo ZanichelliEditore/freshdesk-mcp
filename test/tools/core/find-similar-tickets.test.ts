@@ -330,6 +330,7 @@ describe("find_similar_tickets: the listing", () => {
     expect(CALL_BOUND).toBe(9);
     expect(tool?.description).toMatch(/Cost: at most 9 API calls.*expensive.*per retry/s);
     expect(tool?.description).toContain("Best effort");
+    expect(tool?.description).toContain("category, created (the creation date), last update");
     expect(tool?.description).toContain("no full-text search");
     expect(tool?.description).toContain("incomplete: true");
     expect(tool?.description).toContain(`at most ${RESULTS}`);

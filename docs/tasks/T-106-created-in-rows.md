@@ -2,7 +2,7 @@
 
 - **Type:** build
 - **Phase:** M4 (raised at `/handoff` T-098; not part of M4's Done-when)
-- **Status:** todo (2026-11-30)
+- **Status:** doing (2026-11-30)
 - **Depends on:** none
 - **Created:** 2026-11-30
 

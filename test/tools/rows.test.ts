@@ -54,7 +54,12 @@ function contextWith(team: Partial<TeamConfig> = {}): RowContext {
 }
 
 const ticket = (extra: Record<string, unknown> = {}): Ticket =>
-  ({ ...rawTicket, updated_at: "2026-01-02T12:30:00+01:00", ...extra }) as Ticket;
+  ({
+    ...rawTicket,
+    created_at: "2026-01-02T10:00:00+01:00",
+    updated_at: "2026-01-02T12:30:00+01:00",
+    ...extra,
+  }) as Ticket;
 
 function fieldsWithLabel(name: string, label: string): TicketField[] {
   return (schemaFieldsPayload as TicketField[]).map((field) =>
@@ -74,6 +79,7 @@ describe("ticketRow", () => {
       status: "Open",
       priority: "High",
       category: { Product: "Gadgets > Sprockets > Blue sprocket" },
+      created: "2026-01-02T09:00:00.000Z",
       updated: "2026-01-02T11:30:00.000Z",
       agent: "Juniper Vantablack",
       group: "Spanner Desk",
@@ -233,12 +239,21 @@ describe("ticketRow", () => {
     const row = ticketRow(contextWith(), schemaWith(), ticket({ updated_at }));
     expect(row.updated).toBeNull();
   });
+
+  it.each([
+    ["no zone", "2026-01-02T10:00:00"],
+    ["absent", undefined],
+  ])("gives created null for %s", (_label, created_at) => {
+    const row = ticketRow(contextWith(), schemaWith(), ticket({ created_at }));
+    expect(row.created).toBeNull();
+  });
 });
 
 describe("ticketDetail", () => {
   it("gives every field by label, customer text wrapped and names plain", () => {
     const detail = ticketDetail(contextWith(), schemaWith(), ticket());
     expect(detail.id).toBe(4242);
+    expect(detail.created).toBe("2026-01-02T09:00:00.000Z");
     expect(detail.updated).toBe("2026-01-02T11:30:00.000Z");
     expect(detail.fields).toMatchObject({
       Subject: `${OPEN}Sprocket squeaks${CLOSE}`,
@@ -366,5 +381,13 @@ describe("ticketDetail", () => {
     const detail = ticketDetail(contextWith(), schema, ticket());
     expect(detail.fields.Colour).toBe("Teal");
     expect(Object.keys(detail.fields).some((key) => key.includes("<"))).toBe(false);
+  });
+
+  it.each([
+    ["no zone", "2026-01-02T10:00:00"],
+    ["absent", undefined],
+  ])("gives created null for %s", (_label, created_at) => {
+    const detail = ticketDetail(contextWith(), schemaWith(), ticket({ created_at }));
+    expect(detail.created).toBeNull();
   });
 });

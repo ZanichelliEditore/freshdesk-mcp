@@ -316,8 +316,9 @@ tests, land with the toolset that first uses them (M5+).
 ### 8.4 Output shape
 
 - Compact by default: lists return one row per ticket (id, subject
-  ≤ 120 chars, status, priority, category labels, updated, agent, group);
-  `detail` flag for more.
+  ≤ 120 chars, status, priority, category labels, created, updated,
+  agent, group; `created` added by T-106, 2026-11-30); `detail` flag for
+  more.
 - Every list returns `{items, next_cursor?, has_more, truncated?,
   api_calls_used}`.
 - Dates ISO 8601 with time zone; durations in human form for urgency.

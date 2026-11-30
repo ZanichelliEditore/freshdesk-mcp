@@ -264,6 +264,7 @@ describe("list_tickets: the listing", () => {
     expect(tool?.description).toContain("first 300");
     expect(tool?.description).toContain("truncated: true");
     expect(tool?.description).toContain("created in the last 30 days");
+    expect(tool?.description).toContain("category, created (the creation date), last update");
     expect(tool?.description).toContain("fewer rows");
     expect(tool?.description).toContain("has_more");
   });

@@ -1,8 +1,8 @@
 // Ticket rows (SPEC §8.4): what the list tools and `get_ticket`'s recent
 // tickets return for a ticket, built on `ticketOutput` as it is.
 //
-//   - `ticketRow`: `{id, subject, status, priority, category, updated,
-//     agent, group}`. The subject is customer text: cut to SUBJECT_CAP code
+//   - `ticketRow`: `{id, subject, status, priority, category, created,
+//     updated, agent, group}`. The subject is customer text: cut to SUBJECT_CAP code
 //     points, inside `<ticket_content>`, the marker for a cut one after the
 //     block. Status, priority, agent and group are names through `fieldValue`
 //     (stripped of HTML, capped, not wrapped); an id it cannot name is said
@@ -20,8 +20,9 @@
 //     `fieldValue`: a validated choice path is plain, anything else wrapped.
 //   - `updated`: the ticket's `updated_at` as a UTC ISO 8601 instant when it
 //     is a valid ISO 8601 date-time with a zone of `Z` or `±HH:MM`, else
-//     `null` (`+0100` included).
-//   - `ticketDetail`: `{id, updated, fields}`, `fields` every field
+//     `null` (`+0100` included). `created`: the ticket's `created_at`, the
+//     same way.
+//   - `ticketDetail`: `{id, created, updated, fields}`, `fields` every field
 //     `ticketOutput` gives, each value through `fieldValue` by its own
 //     field's type; the description as text (`bodyText`), wrapped. A caller's
 //     `CutOptions` (a cap, how to fetch the rest) apply to every wrapped
@@ -47,6 +48,7 @@ export interface TicketRow {
   status?: unknown;
   priority?: unknown;
   category: Record<string, unknown>;
+  created: string | null;
   updated: string | null;
   agent?: unknown;
   group?: unknown;
@@ -54,6 +56,7 @@ export interface TicketRow {
 
 export interface TicketDetail {
   id: number;
+  created: string | null;
   updated: string | null;
   fields: Record<string, unknown>;
 }
@@ -153,6 +156,7 @@ export function ticketRow(ctx: RowContext, schema: Schema, ticket: Ticket): Tick
     ...named("status"),
     ...named("priority"),
     category,
+    created: isoUpdated(ticket.created_at),
     updated: isoUpdated(ticket.updated_at),
     ...named("agent"),
     ...named("group"),
@@ -175,5 +179,10 @@ export function ticketDetail(
         : fieldValue(field, shown.value, options);
     put(fields, field, value);
   }
-  return { id: ticket.id, updated: isoUpdated(ticket.updated_at), fields };
+  return {
+    id: ticket.id,
+    created: isoUpdated(ticket.created_at),
+    updated: isoUpdated(ticket.updated_at),
+    fields,
+  };
 }

@@ -137,7 +137,13 @@ function conversations(from: number, to: number) {
 }
 
 function otherTicket(id: number, subject: string) {
-  return { ...rawTicket, id, subject, updated_at: "2026-01-01T09:00:00Z" };
+  return {
+    ...rawTicket,
+    id,
+    subject,
+    created_at: "2025-12-31T09:00:00Z",
+    updated_at: "2026-01-01T09:00:00Z",
+  };
 }
 
 const dir = mkdtempSync(join(tmpdir(), "freshdesk-mcp-get-ticket-"));
@@ -253,6 +259,7 @@ describe("get_ticket: the listing", () => {
     );
     expect(tool?.description).not.toContain("but not a load");
     expect(tool?.description).toContain("the contact's company");
+    expect(tool?.description).toContain("its creation date (created)");
     expect(tool?.description).toContain(`${THREAD_PAGE} conversations at a time`);
   });
 
@@ -818,6 +825,7 @@ describe("get_ticket: include_recent", () => {
         status: "Open",
         priority: "High",
         category: { Product: "Gadgets > Sprockets > Blue sprocket" },
+        created: "2025-12-31T09:00:00.000Z",
         updated: "2026-01-01T09:00:00.000Z",
         agent: "Juniper Vantablack",
         group: "Spanner Desk",

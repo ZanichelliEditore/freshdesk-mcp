@@ -226,7 +226,7 @@ async function requesterOf(
 export const getTicketTool: Tool<typeof input> = {
   name: "get_ticket",
   description: [
-    "One ticket: its fields by label (status, priority, agent and group as names), its requester (name, email, company) and its conversation thread, oldest first.",
+    "One ticket: its creation date (created), its fields by label (status, priority, agent and group as names), its requester (name, email, company) and its conversation thread, oldest first.",
     "The requester's company is the contact's company, which can differ from the ticket's own Company field.",
     `The thread comes ${THREAD_PAGE} conversations at a time as items; while has_more is true, call again with the same arguments and next_cursor for the next ${THREAD_PAGE}. A call with a cursor returns conversations only.`,
     `A conversation has its author (user_id), direction (incoming), private flag, Freshdesk's source number, its from, to and cc addresses, its attachments' names and its body as text; a body over ${BODY_CAP.toLocaleString("en-US")} characters is cut and says how many are not shown.`,

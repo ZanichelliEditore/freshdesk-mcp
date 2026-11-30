@@ -25,9 +25,9 @@ A line here is a name and a purpose, not an input design.
 
 | Name | Toolset | Status | Access | Resource | Purpose |
 |---|---|---|---|---|---|
-| `list_tickets` | `core` | active | read | Tickets | filtered list with cursor, compact rows with labels |
+| `list_tickets` | `core` | active | read | Tickets | filtered list with cursor, compact rows with labels and creation date |
 | `search_tickets` | `core` | active | read | Tickets (filter, search) | Freshdesk query language, 300-result cap, no full text |
-| `get_ticket` | `core` | active | read | Tickets, Conversations, Contacts, Companies | a ticket with its full thread, labels, requester and optional recent tickets |
+| `get_ticket` | `core` | active | read | Tickets, Conversations, Contacts, Companies | a ticket with its creation date, full thread, labels, requester and optional recent tickets |
 | `triage_queue` | `core` | active | read | Tickets (filter, search) | open and pending tickets with urgency signals |
 | `find_similar_tickets` | `core` | active | read | Tickets, Conversations | best-effort past cases like one ticket, with a resolution excerpt |
 | `get_ticket_schema` | `core` | active | read | Ticket Fields | fields with labels, types, choice tree and team meanings |

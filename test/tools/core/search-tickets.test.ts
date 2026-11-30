@@ -206,6 +206,7 @@ describe("search_tickets: the listing", () => {
     expect(description).toContain("first 300");
     expect(description).toContain("truncated: true");
     expect(description).toContain("no full text");
+    expect(description).toContain("category, created (the creation date), last update");
     expect(description).toContain("it is refused and no search is sent");
     expect(description).toContain(
       "a nested (dependent) field, at any level, is not searchable (Freshdesk answers 400)",

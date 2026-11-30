@@ -286,6 +286,8 @@ describe("triage_queue: the listing", () => {
     expect(CAP).toBe(300);
     expect(description).toContain("resolution due time, earliest first");
     expect(description).toContain("within a page only");
+    expect(description).toContain("category, created (the creation date), last update");
+    expect(description?.match(/\bcreated\b/g)).toHaveLength(1);
     expect(description).toContain("first 300");
     expect(description).toContain("truncated: true");
     expect(description).toContain("null means unknown");
