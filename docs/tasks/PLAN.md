@@ -22,9 +22,9 @@ Ordered task list. One task = one session (SPEC.md
 **Sizing calibration:** tasks that overflowed: 0 · tasks split after the
 fact: 0 · sessions that ran two tasks: 0 · split points set at planning and
 taken: 0 · split points set at planning and not needed: 8 (T-007, T-001, T-013, T-047, T-050, T-063, T-084, T-090) ·
-split points set at planning, pending: 23 (T-017, T-019, T-022, T-023, T-026,
+split points set at planning, pending: 24 (T-017, T-019, T-022, T-023, T-026,
 T-030, T-031, T-032, T-037, T-043, T-049, T-066, T-064, T-068, T-071, T-073, T-077, T-078,
-T-079, T-082, T-092, T-094, T-097). T-088 sized with no split point (one tool on the
+T-079, T-082, T-092, T-094, T-097, T-106). T-088 sized with no split point (one tool on the
 send wiring, its test file). A
 raised row split at planning (not after the fact): T-064 into T-064, T-068
 and T-069 (`/decompose M2`, 2026-11-25); T-068 into T-068 and T-077 when the
@@ -560,7 +560,7 @@ row that depends on them is sized. (2026-11-27: all answered in RFC
 | T-104 | Build the internal bundle from the v1.0.0 release (owner action) | spike | T-098, T-103, T-096 | A dated line: the release SHA-256 check passed; the bundle written outside any git tree; its SHA-256 recorded internally (place by slug); no account value tracked; `make quality` green. | done (2026-11-30) |
 | T-099 | M4 acceptance: an operator installs on a clean machine (owner and an operator) | spike | T-104, T-097, T-102 | "Done" lists dated yes lines: no terminal opened and no Node installed; double-click install; only domain and key typed; the tools listed; one `core` read worked; the key's storage as T-102 found it; no account value tracked; `make quality` green. | proposed (2026-11-30) |
 | T-105 | Never "always allow" for `write` too: write tools' descriptions and README | build | T-097 | proposed: `/handoff` T-097, 2026-11-30 (owner widened the rule to `write` on 2026-11-30, SPEC §9 and §11). Each of `update_ticket`, `add_note`, `categorize_tickets` and `hand_off_draft` says never to choose 'always allow', as the send tools do (`src/tools/toolsets/send/reply-to-ticket.ts:68`), tested on the listed description; README's rule (`README.md:146`) names `send` and `write`; `make quality` green. | proposed (2026-11-30) |
-| T-106 | `created` in ticket rows and ticket detail | build | none | proposed: `/handoff` T-098, 2026-11-30 (owner asked the same day: no tool returns a ticket's creation date; `list_tickets` filters on it with `created_between` but its rows, `detail: true` and `get_ticket` give only `updated`, `src/tools/rows.ts` `ticketRow` and `ticketDetail`). The ticket's `created_at` as `created`, a UTC ISO 8601 instant like `updated`, beside it in both; every tool that uses `rows.ts` shows it; tool descriptions and `docs/tool-catalogue.md` say so; whether this public-contract change needs an RFC is `/decompose`'s call. | proposed (2026-11-30) |
+| T-106 | `created` in ticket rows and ticket detail | build | none | `test/tools/rows.test.ts`: `ticketRow` and `ticketDetail` give `created: "2026-01-02T09:00:00.000Z"` for `created_at: "2026-01-02T10:00:00+01:00"`, and `null` for a `created_at` absent or without a zone; `test/tools/core/get-ticket.test.ts`: `recent_tickets[0]` holds `created`; the descriptions of `list_tickets`, `search_tickets`, `find_similar_tickets`, `get_ticket` and `triage_queue` name the creation date; SPEC §8.4, `docs/architecture/overview.md` and `docs/tool-catalogue.md` list `created`; `export_tickets` unchanged; `make quality` green. No RFC (additive output field, decided at `/decompose T-106`, 2026-11-30). Split point: T-106a `rows.ts`, its tests, SPEC and overview; T-106b descriptions and catalogue. | todo (2026-11-30) |
 
 Order: T-090 and T-091 (any order, both may run while T-087 is open);
 then a `/decompose M4` amendment sizes T-092 to T-099 on the RFC's
@@ -569,6 +569,8 @@ distributed bundle before T-087 is `done`.
 
 Order (2026-11-30): T-093, T-092, then T-102 and T-094, then T-095,
 T-096 and T-097, then T-103, T-098, T-104, T-099.
+
+**`/decompose T-106` (2026-11-30)**, with the `planner`'s proposal: T-106 sized from `proposed` to `todo`, one row, no split at planning. No RFC: the change adds one output field, changes no input, removes or renames nothing, adds no dependency, and no active RFC pins the row's fields; SPEC §8.4's field list is amended in the task. `export_tickets` is out of scope: it builds its own rows and already writes `created_at`. `triage_queue` already returns `created` from its signals (`src/tools/toolsets/core/triage-queue.ts:125`); the row now carries the same value.
 
 **T-099 parked (2026-11-30, owner):** the operator install is not needed
 now; it is to be taken when an operator is at hand. The row is sized and
