@@ -55,6 +55,10 @@ descriptions, the shared "Not sent" text, README and the operator guide.
   `:533-540`; `test/tools/send/add-public-note.test.ts:163`, `:461`. A grep
   of `test/`, `scripts/` and `tools/` at `/decompose` (2026-11-30) found no
   other file holding the sentence.
+- A new assertion in `add-public-note.test.ts`'s description case (`:451`):
+  `expect(description).toMatch(/Freshdesk automations may act on the note/)`,
+  added (not flipped), green before and after; it guards the sentence that
+  shares `add-public-note.ts:70`'s string with the CC sentence.
 - Docs: `README.md:157`, `:163`; `docs/guida-operatore.md:126-127`;
   `docs/architecture/overview.md:42`, `:57`, `:59`; `docs/tool-catalogue.md:49`;
   `CHANGELOG.md` "Unreleased"; a dated pointer under T-100's `fwd_emails` doubt.
@@ -106,7 +110,9 @@ Base: `2908b15` (the `/decompose T-101` commit).
   ticket_id is the ticket they mean" and keeps "Never choose 'always allow'
   for this tool" and "Freshdesk automations may act on the reply/note", and
   the note's requester-visibility sentence stays;
-  `test/tools/send/forward-ticket.test.ts` unchanged.
+  `test/tools/send/forward-ticket.test.ts` unchanged; the note's
+  automations sentence asserted by a new line in `add-public-note.test.ts`
+  (`:451` case), green before and after the change.
 - `grep -rn "existing CC" src/ README.md docs/tool-catalogue.md
   docs/architecture/overview.md` prints nothing (`test/` is left out: its
   absence assertions, `forward-ticket.test.ts:162` among them, hold the
