@@ -5,6 +5,13 @@ and stay 0.x until milestone M4, then 1.0.0.
 
 ## Unreleased
 
+## 1.1.0 (2026-11-30)
+
+- **Added:** `created` in ticket rows and ticket detail, just before
+  `updated`: the ticket's creation date as a UTC ISO 8601 instant, `null`
+  when `created_at` is absent or has no zone. `list_tickets`,
+  `search_tickets`, `find_similar_tickets`, `get_ticket` (and its
+  `recent_tickets`) and `triage_queue` return it.
 - **Changed:** `reply_to_ticket` and `add_public_note` no longer say that
   Freshdesk may also copy the ticket's own CC addresses, in their
   descriptions or in the "Not sent" result; README and the operator guide

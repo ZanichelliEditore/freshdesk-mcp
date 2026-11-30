@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "freshdesk-mcp",
   "display_name": "Freshdesk MCP",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Triage, categorise, draft replies, hand off and analyse Freshdesk tickets through Claude.",
   "author": {
     "name": "Zanichelli Editore"
