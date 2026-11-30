@@ -5,8 +5,10 @@
 "none".*
 
 - **Written:** `2026-11-30T18:24:58+01:00`
-- **Describes commit:** `<hash>` (T-107 handoff), pushed to
-  `ZanichelliEditore/freshdesk-mcp`. **CI:** `<filled at stamp>`.
+- **Describes commit:** `6d7af7b` (T-107 handoff), pushed to
+  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46473228093
+  (workflow `quality`, success).
 
 - **Current task:** T-107 (1.1.0 release), done (2026-11-30). Started
   from `4e281d3`. Release commit `f2088dc`; the owner pushed `v1.1.0` on
