@@ -5,8 +5,10 @@
 "none".*
 
 - **Written:** `2026-11-30T17:12:51+01:00`
-- **Describes commit:** `<hash>` (T-106 handoff). **CI:** filled by the
-  stamp commit.
+- **Describes commit:** `4a74342` (T-106 handoff), pushed to
+  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46459442888
+  (workflow `quality`, success).
 
 - **Current task:** T-106, `created` in ticket rows and ticket detail,
   done (2026-11-30). Started from `0c39052`. Work commit `bef1a60`, then
