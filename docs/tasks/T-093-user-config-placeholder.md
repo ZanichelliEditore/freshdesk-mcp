@@ -2,7 +2,7 @@
 
 - **Type:** build
 - **Phase:** M4
-- **Status:** todo
+- **Status:** done (2026-11-30)
 - **Depends on:** T-090
 - **Created:** 2026-11-26 (sized 2026-11-30, `/decompose M4` amendment)
 
@@ -52,18 +52,30 @@ today's error or path; `make quality` green.
 *Filled at `/handoff`:*
 
 ## Done
-Commits and tests, not narration.
+- `eba0f0c`: `src/config.ts` `optional(value, field)`: `FRESHDESK_MCP_CONFIG`
+  equal to exactly `${user_config.team_config}` and `FRESHDESK_EXPORT_DIR`
+  equal to exactly `${user_config.export_dir}` load as unset. Field keys
+  chosen by the owner on 2026-11-30 (decision 1's table names no keys);
+  T-092's manifest must use them.
+- `test/config.test.ts` `describe("an unset .mcpb user_config placeholder
+  (T-093)")`: the two unset cases failed before the fix (2 failed, 11
+  passed, run in session) and pass after; guards: the other variable's
+  placeholder, `${__dirname}/team-config.json`, text before and after, a
+  different field name (ENOENT for the team file, kept as set for the
+  export directory), `--export-dir` with the placeholder kept, a
+  placeholder in `FRESHDESK_DOMAIN` / `FRESHDESK_API_KEY` kept as the value.
+  That last guard shows "never unset"; their error comes later, from the
+  HTTP client's host rule (domain) or Freshdesk (key), not `loadConfig`.
+- `docs/architecture/overview.md` `src/config.ts` entry names the two
+  placeholders (handoff commit).
 
 ## Dead ends
 none
 
 ## Open doubts
-none
+- The keys `team_config` and `export_dir` are written nowhere but
+  `src/config.ts`, its test and this file until T-092's manifest and its
+  test tie them; a mismatch fails closed (ENOENT), not open.
 
 ## Context pressure
-low | ok | tight | overflowed — and, if tight or overflowed, how it should
-have been split.
-
-## Next action
-Only if the status is still `doing`: the exact first step for the next
-session.
+low
