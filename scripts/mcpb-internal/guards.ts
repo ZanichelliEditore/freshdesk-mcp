@@ -4,17 +4,23 @@
 // config otherwise:
 //   1. GIT_DIR or GIT_WORK_TREE set in the caller's env: refused.
 //   2. TEAM_CONFIG's real path (symlinks followed) inside a git working tree:
-//      refused. Only git's "not a git repository" (exit 128) counts as
-//      outside; any other answer, exit 0 included (a work tree, a .git
-//      directory, a bare repository), and any error (git missing, dubious
-//      ownership) refuses.
-//   3. The file the server's own schema (src/config.ts) rejects: refused.
-//   4. A `toolsets` entry outside the tracked list (./toolsets.ts, OD-40):
+//      refused. Only git's answer for a search that reached the root with
+//      nothing found (exit 128, exactly ROOT_REACHED) counts as outside; any
+//      other answer refuses: exit 0 (a work tree, a .git directory, a bare
+//      repository), another "not a git repository" form (a broken gitfile,
+//      which older git reports as "not a git repository: <gitdir>"; a mount
+//      point), and any error (git missing, dubious ownership).
+//   3. A file with more than one hard link: refused, since another name of
+//      it may sit inside a working tree.
+//   4. The file the server's own schema (src/config.ts) rejects: refused.
+//   5. A `toolsets` entry outside the tracked list (./toolsets.ts, OD-40):
 //      refused. Changing that list is a reviewed commit, not a build option.
 // Git is started by the injected `git` (./git.ts in the real run), so this
-// module starts no process.
+// module starts no process. Not seen, by design of a search from the file's
+// directory: a work tree whose repository lives elsewhere and that holds no
+// .git (`git --git-dir=~/.cfg --work-tree=~`, `core.worktree`).
 
-import { realpathSync } from "node:fs";
+import { realpathSync, statSync } from "node:fs";
 import { dirname } from "node:path";
 import { ConfigError, loadTeamConfig, type TeamConfig } from "../../src/config.js";
 
@@ -32,6 +38,8 @@ export interface GitRun {
 export type Git = (cwd: string, env: NodeJS.ProcessEnv) => GitRun;
 
 const MOVED_SEARCH = ["GIT_DIR", "GIT_WORK_TREE"];
+/** Git's whole stderr, in the C locale, when its search reached the root and found no repository. */
+const ROOT_REACHED = "fatal: not a git repository (or any of the parent directories): .git\n";
 
 /** TEAM_CONFIG's real path; refused when it is inside a git working tree or git cannot say. */
 export function checkOutsideGit(path: string, env: NodeJS.ProcessEnv, git: Git): string {
@@ -48,8 +56,13 @@ export function checkOutsideGit(path: string, env: NodeJS.ProcessEnv, git: Git):
       `Refused: cannot resolve TEAM_CONFIG ${path}${code ? `: ${code}` : ""}.`,
     );
   }
+  if (statSync(real).nlink > 1) {
+    throw new RefusalError(
+      `Refused: TEAM_CONFIG ${real} has more than one hard link; keep one copy outside any git working tree.`,
+    );
+  }
   const run = git(dirname(real), env);
-  if (run.status === 128 && run.stderr.startsWith("fatal: not a git repository")) return real;
+  if (run.status === 128 && run.stderr === ROOT_REACHED) return real;
   if (run.status === 0) {
     throw new RefusalError(
       `Refused: TEAM_CONFIG ${real} is inside a git working tree; keep it outside any (OD-39).`,

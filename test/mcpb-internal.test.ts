@@ -4,7 +4,15 @@
 // os.tmpdir()) where a test can make git give them; the answers a test
 // cannot provoke (dubious ownership, a signal) come from a fake runner.
 
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  linkSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -132,6 +140,30 @@ describe("TEAM_CONFIG inside a git working tree (real git)", () => {
     expect(checkOutsideGit(link, env, git)).toMatch(/team\.json$/);
   });
 
+  it("refuses a file under a broken gitfile inside a working tree", () => {
+    const repo = dir(true);
+    mkdirSync(join(repo, "sub"));
+    writeFileSync(join(repo, "sub", ".git"), "gitdir: /nonexistent\n");
+    expect(refusal(() => checkTeamConfig(file(join(repo, "sub")), env, git, tracked))).toMatch(
+      /^Refused: /,
+    );
+  });
+
+  it("refuses a file with a second hard link, before starting git", () => {
+    const path = file(dir());
+    linkSync(path, join(dir(true), "team.json"));
+    let started = false;
+    const spy: Git = () => {
+      started = true;
+      return {
+        status: 128,
+        stderr: "fatal: not a git repository (or any of the parent directories): .git\n",
+      };
+    };
+    expect(refusal(() => checkOutsideGit(path, env, spy))).toMatch(/more than one hard link/);
+    expect(started).toBe(false);
+  });
+
   it("refuses a path that does not exist, naming no file content", () => {
     expect(refusal(() => checkTeamConfig(join(dir(), "absent.json"), env, git, tracked))).toMatch(
       /cannot resolve TEAM_CONFIG .*: ENOENT\.$/,
@@ -144,7 +176,10 @@ describe('git errors other than "not a git repository"', () => {
     let started = false;
     const spy: Git = () => {
       started = true;
-      return { status: 128, stderr: "fatal: not a git repository (or any parent): .git\n" };
+      return {
+        status: 128,
+        stderr: "fatal: not a git repository (or any of the parent directories): .git\n",
+      };
     };
     expect(
       refusal(() => checkTeamConfig(file(dir()), { [name]: "/elsewhere" }, spy, tracked)),
@@ -184,6 +219,29 @@ describe('git errors other than "not a git repository"', () => {
       "the not-a-repo text not at the start",
       { status: 128, stderr: "warning: x\nfatal: not a git repository\n" },
     ],
+    [
+      "an older git's broken gitfile (Apple git 2.54)",
+      { status: 128, stderr: "fatal: not a git repository: (null)\n" },
+    ],
+    [
+      "a broken gitfile naming its gitdir",
+      { status: 128, stderr: "fatal: not a git repository: /old/repo/.git/worktrees/x\n" },
+    ],
+    [
+      "a search stopped at a mount point",
+      {
+        status: 128,
+        stderr:
+          "fatal: not a git repository (or any parent up to mount point /m)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\n",
+      },
+    ],
+    [
+      "the root-reached message with more after it",
+      {
+        status: 128,
+        stderr: "fatal: not a git repository (or any of the parent directories): .git\nhint: x\n",
+      },
+    ],
     ["a localised message", { status: 128, stderr: "fatal: n'est pas un dépôt git\n" }],
     ["a signal (no status)", { status: null, stderr: "" }],
     ["a spawn error", { status: null, stderr: "", error: "EACCES" }],
@@ -199,11 +257,14 @@ describe('git errors other than "not a git repository"', () => {
     const seen: string[] = [];
     const spy: Git = (cwd) => {
       seen.push(cwd);
-      return { status: 128, stderr: "fatal: not a git repository (or any parent): .git\n" };
+      return {
+        status: 128,
+        stderr: "fatal: not a git repository (or any of the parent directories): .git\n",
+      };
     };
     checkOutsideGit(link, env, spy);
     expect(seen).toHaveLength(1);
-    expect(seen[0]).toMatch(new RegExp(`${real.split("/").pop()}$`));
+    expect(seen[0]).toBe(realpathSync(real));
   });
 });
 
