@@ -65,6 +65,12 @@ recomputed by `publish` and attach; every `uses:` by SHA; `make quality` green; 
 `workflow_dispatch` run green with the bundle artifact, its URL in
 "Done".
 
+*Amended by the owner, 2026-11-30:* the dispatch run
+https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46403091149
+(on `3af8483`) is accepted as the run: `pack` green with the `mcpb`
+artifact; `dry-run` red for a reason outside this task (`npm publish
+--dry-run` refuses 0.3.1, already on npm).
+
 ---
 *Filled at `/handoff`:*
 
