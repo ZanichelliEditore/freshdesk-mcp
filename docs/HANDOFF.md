@@ -4,13 +4,14 @@
 (commits, `path::test`, run URLs); don't narrate. An empty section says
 "none".*
 
-- **Written:** `2026-11-30T15:18:05+01:00`
+- **Written:** `2026-11-30T15:30:29+01:00`
 - **Describes commit:** `<hash>` (T-098 handoff), pushed to
   `ZanichelliEditore/freshdesk-mcp`. **CI:** `<filled at stamp>`.
 
 - **Current task:** T-098 (1.0.0: version, CHANGELOG, tag), done
   (2026-11-30). Started from `9169b46`. Work `cf0d4b4`, `499ca57`, then
-  the handoff commit. Owner pushed `v1.0.0` on `499ca57`; release run
+  `7ab123d` (a first handoff commit, started before the owner asked;
+  left unstamped), then this handoff commit. Owner pushed `v1.0.0` on `499ca57`; release run
   green, https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46432487133;
   GitHub release carries `freshdesk-mcp.mcpb` with its SHA-256
   (`d2459992...ca3a9`, recomputed equal); npm 1.0.0 published with
@@ -60,4 +61,5 @@
 
 - **Checkpoint:** `make quality` exit 0 on `499ca57`: Vitest
   "Test Files 62 passed (62)", "Tests 4961 passed (4961)";
-  `tools/checks` "Ran 159 tests", OK; gitleaks Passed.
+  `tools/checks` "Ran 159 tests", OK; gitleaks Passed. Same counts
+  again on `7ab123d`'s tree at this handoff.
