@@ -80,7 +80,61 @@ like "in clear"); SPEC.md §10's key line updated to what was found; one
 *Filled at `/handoff`:*
 
 ## Done
-Commits and tests, not narration.
+Measured 2026-11-30 by the owner (installs, form, chat) and the session
+(searches and log reads on the same machine), on the bundle from
+`make mcpb` at `e118ab2` (manifest 0.3.1, SHA-256 `626da840...cdf3b`)
+and a scratchpad variant of it. Nothing of either tracked; two random
+dummy keys, typed in the install form only, never in a manifest.
+
+- Desktop `7.37095.0` (bc368c), macOS `27.2.1`, arm64: yes.
+- Electron present: yes. Node `24.22.3` (meets `>=22.19`): yes. Desktop
+  log for the real bundle: "Using built-in Node.js for MCP server" and
+  "Using UtilityProcess ... isUsingBuiltInNodeForMcp is true and
+  compatibility matrix is not specified"; the version from the variant's
+  probe on stderr (`main.log`, `[UtilityProcess stderr]`).
+- Install: two dialogs (the unsigned text below, then "Do you want to
+  install Freshdesk MCP? ... Cancel / Install"); the server lands
+  **Disabled** with a Configure button; edited later from Settings →
+  Customize → Connectors, double-click the entry.
+- Dummy key A at install, then recheck (scratchpad `recheck.py`, Python,
+  exit 0, no file unreadable, no exclusion; ASCII / UTF-16LE / base64 at
+  offsets 0, 1, 2, edge characters trimmed; gzip and zlib decoded):
+  - `~/Library/Application Support/Claude`: 20653 files, 0 / 0 / 0 / 0 / 0.
+  - `~/Library/Logs/Claude`: 12 files, 0 / 0 / 0 / 0 / 0.
+  - Also 0 in `~/Library/Preferences/com.anthropic.claudefordesktop.plist`
+    and the two `~/Library/Caches/com.anthropic.claudefordesktop*` folders.
+  - Compressed and not decoded, searched raw only (listed by the script):
+    LevelDB `.ldb` under `Session Storage`, `Local Storage`, `IndexedDB`
+    (12 + 1) and four `vm_bundles/*.zst`.
+  - The installed `manifest.json` searched with the rest: 0.
+- Dummy key B by reconfigure, then recheck: same folders, 20800 and 12
+  files, all forms 0, exit 0; key A searched again: 0 (no leftover).
+- Where the key is kept: found. The extension's settings file under
+  `~/Library/Application Support/Claude/Claude Extensions Settings/`
+  holds `userConfig.api_key` as `__encrypted__:` + ciphertext (62
+  characters), `domain` in clear; the keychain holds service
+  `Claude Safe Storage` (Electron `safeStorage`), listed by name only.
+  Same shape after the reconfigure.
+- SPEC.md §10's key line updated to this.
+- One `core` read with the real key (`count_tickets`, a new chat): yes,
+  a number, no error. No value recorded. Also proves the reconfigure
+  took effect.
+- `${__dirname}` expanded in `env`: yes. Variant (scratchpad): manifest
+  with `FRESHDESK_MCP_CONFIG` = `${__dirname}/team-config.json`, no
+  team-file field, a synthetic file with `toolsets` `core` and `write`,
+  and a `probe.mjs` entry logging shapes then importing `dist/cli.js`.
+  Probe: `config=expanded`; `add_note` and `update_ticket` listed.
+  Checked locally first: expanded lists 19 tools, the literal
+  placeholder stops the start (`ENOENT`, exit 1). No fallback row needed.
+- Unsigned-bundle warning, verbatim: "Installing will grant this
+  extension access to everything on your computer. Any developer
+  information shown has not been verified by Anthropic. Ensure you trust
+  the source of this extension before installation." (red "!" icon;
+  beside it "All requirements met", "Made by Zanichelli Editore",
+  "License MIT").
+- No account value tracked: yes (domain and key named by role only).
+- Cleanup: variant uninstalled; the public bundle left installed and
+  enabled with the real key (owner's choice).
 
 ## Dead ends
 none
