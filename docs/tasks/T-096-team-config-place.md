@@ -2,7 +2,7 @@
 
 - **Type:** spike
 - **Phase:** M4
-- **Status:** doing (2026-11-30)
+- **Status:** done (2026-11-30)
 - **Depends on:** T-090
 - **Created:** 2026-11-26 (sized 2026-11-30, `/decompose M4` amendment)
 
@@ -48,11 +48,12 @@ slug; `make quality` green.
   `docs/private/account-facts.md` (gitignored).
 - 2026-11-30: `make mcpb-internal TEAM_CONFIG=<the file>`:
   `TEAM_CONFIG passes`.
-- The file was drafted in this session from one GET of `ticket_fields`
-  (owner's choice, 2026-11-30: account labels in the session transcript,
-  none in git): meanings for 12 fields, 2 internal-id fields `hidden`,
-  default `uncategorised` rule, a one-domain `forward_allow_list`, default
-  limits. Owner confirmed each inferred meaning.
+- 2026-11-30: file drafted from one GET of `ticket_fields` (owner's
+  choice: account labels in the session transcript, none in git): 12
+  meanings, 2 internal-id fields `hidden`, default uncategorised rule, a
+  one-domain `forward_allow_list`, default limits.
+- 2026-11-30: `make quality` exit 0 on `5f4805c` (Vitest 4885 passed,
+  `tools/checks` 159 OK, gitleaks Passed).
 
 ## Dead ends
 none
@@ -66,9 +67,7 @@ none
   (owner, 2026-11-30).
 
 ## Context pressure
-low | ok | tight | overflowed — and, if tight or overflowed, how it should
-have been split.
+low
 
 ## Next action
-Only if the status is still `doing`: the exact first step for the next
-session.
+none (done)
