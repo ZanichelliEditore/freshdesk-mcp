@@ -11,8 +11,9 @@ The internal bundle for v1.1.0 exists outside any git tree, derived from
 the released public bundle with the team config added.
 
 ## In scope
-- The owner runs `make mcpb-internal TAG=v1.1.0 TEAM_CONFIG=<path>`
-  (path from T-096, never written in a tracked file).
+- The owner runs `make mcpb-internal TAG=v1.1.0 TEAM_CONFIG=<path>
+  OUT=<file.mcpb>` (`OUT` is required and outside any git tree; the
+  team config's path from T-096, never written in a tracked file).
 - Its SHA-256 goes to the internal page, not to the repo.
 
 ## Out of scope
@@ -29,7 +30,9 @@ the released public bundle with the team config added.
 
 ## Acceptance
 "Done" holds a dated line: the release SHA-256 check passed; the bundle
-was written outside any git tree; its SHA-256 recorded internally (place
+differs from the released one only by a rewritten `manifest.json` and an
+added team config (entries' CRCs compared); the bundle was written
+outside any git tree; its SHA-256 recorded internally (place
 by slug); no account value tracked; `make quality` green.
 
 ---

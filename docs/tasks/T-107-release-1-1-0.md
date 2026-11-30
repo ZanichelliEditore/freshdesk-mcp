@@ -39,13 +39,16 @@ public `.mcpb` and its SHA-256.
 ## Acceptance
 `python3 tools/checks/release_version.py v1.1.0` passes;
 `test/manifest.test.ts` "has package.json's version" passes at 1.1.0;
-`test/server.test.ts`'s `--version` case expects `1.1.0`; CHANGELOG's
-`1.1.0` section has an Added entry naming `created`; `make quality`
-green; after the owner's tag the release run is green, the GitHub
-release carries `freshdesk-mcp.mcpb` with its SHA-256 in the notes, and
-npm `@zanichelli/freshdesk-mcp@1.1.0` is published with provenance (run
-URL in "Done"). The registry is slow to show a new version
-(`docs/journal.md`): wait before the `npx ... @1.1.0 --version` check.
+`test/server.test.ts`'s `--version` case expects `1.1.0`;
+`package-lock.json`'s `version` and `packages[""].version` read `1.1.0`;
+CHANGELOG's `1.1.0` section has an Added entry naming `created` and
+keeps T-101's Changed entry; `make quality` green; after the owner's tag
+the release run is green, the GitHub release carries
+`freshdesk-mcp.mcpb` with its SHA-256 in the notes, npm
+`@zanichelli/freshdesk-mcp@1.1.0` is published with provenance (run URL
+in "Done"), and `npx @zanichelli/freshdesk-mcp@1.1.0 --version` from an
+empty directory prints `1.1.0`. The registry is slow to show a new
+version (`docs/journal.md`): wait for it before that check.
 
 ---
 *Filled at `/handoff`:*
