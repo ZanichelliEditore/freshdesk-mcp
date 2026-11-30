@@ -2,7 +2,7 @@
 
 - **Type:** build
 - **Phase:** M3
-- **Status:** doing (2026-11-30)
+- **Status:** done (2026-11-30)
 - **Depends on:** T-100
 - **Created:** 2026-11-30
 
@@ -149,18 +149,53 @@ T-107 "Drop the ticket-CC sentence from the send tools' text and user docs"
 *Filled at `/handoff`:*
 
 ## Done
-Commits and tests, not narration.
+- Status `done (2026-11-30)`. Base of the session: `aa21a82`.
+- `71a6e1e`: RFC `2026-11-26-send-safety-core` "Amendments" entry of
+  2026-11-30 (every In-scope bullet), the "API assumptions" pointer
+  (A1 to A6, A5/OD-29), threat 3, OD-21 (c), OD-26, OD-27, "SPEC wording",
+  "Rows this RFC governs", Consequences marked; SPEC.md `:289`, `:291`,
+  `:335` marked accepted; T-100's two doubts closed with dated pointers.
+  `rfc-reviewer` (2026-11-30): no high, two medium, four low, all resolved
+  by wording, recorded in the RFC's "Review".
+- Tests first, shown red before the source change (same session,
+  `npx vitest run test/tools/confirm.test.ts test/tools/send/`: "Tests
+  6 failed | 119 passed (125)"), on exactly:
+  `test/tools/confirm.test.ts` "$tool: no CC sentence" (reply, note),
+  `test/tools/send/reply-to-ticket.test.ts` Not-sent and description
+  cases, `test/tools/send/add-public-note.test.ts` Not-sent and
+  description cases; `forward-ticket.test.ts` unchanged and green.
+  `add-public-note.test.ts` new assertion
+  `/Freshdesk automations may act on the note/`, the phrase present in
+  `add-public-note.ts:70` before the change, green after.
+- `ca9dc60`: `EXISTING_CC` and its push removed from
+  `src/tools/confirm.ts`; the sentence removed from
+  `reply-to-ticket.ts` and `add-public-note.ts` descriptions, comments
+  updated; README, `docs/guida-operatore.md` (read), overview, tool
+  catalogue, CHANGELOG "Unreleased". Then 125 passed.
+- Handoff commit: review fixes, `confirm.test.ts` reply/note case now
+  asserts the exact note (ticket-id sentence then SPEC §9's), RFC lines
+  re-wrapped.
+- `grep -rn "existing CC" src/ README.md docs/tool-catalogue.md
+  docs/architecture/overview.md`: nothing. `git diff --stat 2908b15..HEAD
+  -- src/core` and `git diff --stat -- src/core`: nothing.
+  `make quality` exit 0: Vitest "Tests 4965 passed (4965)",
+  `tools/checks` "Ran 159 tests", OK; gitleaks Passed.
 
 ## Dead ends
-none
+- First reviewer dispatch with a plain `git diff` file, not the
+  `/handoff` format: compliance "task file not found", code and security
+  unable to quote the frame (red gates); redone with the recipe's file.
 
 ## Open doubts
-none
+- Operator docs no longer name ticket CCs at all: the preview's
+  recipient list reads as complete while ticket CCs and `fwd_emails` may
+  also receive the mail (security-reviewer, low; the residual risk the
+  owner accepted, RFC "Amendments" 2026-11-30). Owner reopens it or not.
+- Whether a public note notifies ticket CCs, and whether a reply copies
+  `fwd_emails`: still not tested, accepted on the same terms.
 
 ## Context pressure
-low | ok | tight | overflowed — and, if tight or overflowed, how it should
-have been split.
+ok
 
 ## Next action
-Only if the status is still `doing`: the exact first step for the next
-session.
+none

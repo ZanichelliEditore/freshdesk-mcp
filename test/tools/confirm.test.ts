@@ -99,6 +99,9 @@ describe("notSent", () => {
 
   it.each([reply, note])("$tool: no CC sentence (dropped, RFC Amendments 2026-11-30)", (input) => {
     expect(notSent(input).note).not.toContain("existing CC");
+    expect(notSent(input).note).toBe(
+      `Ticket ${input.ticket_id}: check with the user that ticket ${input.ticket_id} is the ticket they mean. ${SPEC_SENTENCE}`,
+    );
   });
 
   it("forward: no CC sentence (a forward goes only to the addresses given)", () => {

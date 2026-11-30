@@ -74,9 +74,10 @@ and account configuration those runs used; values in `docs/private/`
 only. The text below is the assumptions as written before the runs.
 
 When this RFC was accepted, none of these had been checked against
-Freshdesk; they came from the planner's and reviewers' knowledge of the v2 API, not from this repo or a
-probe. T-087 records each as yes or no (values in `docs/private/`). Where
-the design leans on one, the section says so.
+Freshdesk; they came from the planner's and reviewers' knowledge of the
+v2 API, not from this repo or a probe. T-087 records each as yes or no
+(values in `docs/private/`). Where the design leans on one, the section
+says so.
 
 - **A1.** A reply is `POST /api/v2/tickets/{id}/reply`, taking `body`,
   `cc_emails`, `bcc_emails`, `from_email`, `user_id`, `attachments`.
@@ -170,8 +171,9 @@ What the design must stop, and what it cannot.
    **Accepted (owner, 2026-11-27; "Amendments", 2026-11-30).** T-087's A4
    run showed the copy. The owner accepted ticket CCs copied on a reply,
    and a later reply possibly copying a forward's recipients left in
-   `fwd_emails` (not tested), as standard Freshdesk behaviour. The fact above stands; the tools no longer repeat it in
-   their text, which widens threats 1 and 2 ("Amendments").
+   `fwd_emails` (not tested), as standard Freshdesk behaviour. The fact
+   above stands; the tools no longer repeat it in their text, which
+   widens threats 1 and 2 ("Amendments").
 
 4. **A tool's mistake or a cast** (the previous RFC's threat model): an
    extra key, a wrong recipient field, a `confirm` that is truthy but not
