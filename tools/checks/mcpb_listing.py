@@ -3,11 +3,14 @@
 Usage: mcpb_listing.py BUNDLE PACKAGE_LOCK
 Every `node_modules/` entry must belong to a package-lock.json package not
 marked `dev`, and every such package must be in the bundle. Anything else
-at the top level is refused.
+at the top level is refused, and so is any symlink or any name that is not
+a plain relative path (`..`, `.`, an empty part, a leading `/`, a `\\`, a
+drive letter).
 Exit 0 when the listing passes, 1 when it does not, 2 on wrong arguments.
 """
 
 import json
+import stat
 import sys
 import zipfile
 from pathlib import Path
@@ -23,6 +26,30 @@ def owner(name: str, packages: set[str]) -> str | None:
     return None
 
 
+def plain(name: str) -> bool:
+    """A relative path with no `..`, `.` or empty part, no `\\` and no drive."""
+    if "\\" in name or name.startswith("/") or ":" in name.split("/")[0]:
+        return False
+    return all(part not in ("", ".", "..") for part in name.split("/"))
+
+
+def allowed(name: str, packages: set[str], production: set[str]) -> str | None:
+    """The production package `name` belongs to, "" for manifest/dist, None if refused."""
+    if name == "manifest.json" or name.startswith("dist/"):
+        return ""
+    if name == "node_modules/.package-lock.json":
+        return ""
+    if not name.startswith("node_modules/"):
+        return None
+    package = owner(name, packages)
+    if package not in production:
+        return None
+    # A nested node_modules/ must be a lock package of its own.
+    if "node_modules" in name[len(package) + 1 :].split("/"):
+        return None
+    return package
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print(__doc__, file=sys.stderr)
@@ -31,22 +58,22 @@ def main(argv: list[str]) -> int:
     production = {path for path, meta in lock.items() if path and not meta.get("dev")}
     every = {path for path in lock if path}
     with zipfile.ZipFile(argv[0]) as archive:
-        names = [n for n in archive.namelist() if not n.endswith("/")]
+        infos = [i for i in archive.infolist() if not i.filename.endswith("/")]
 
     refused = []
     seen: set[str] = set()
-    for name in names:
-        if name == "manifest.json" or name.startswith("dist/"):
+    for info in infos:
+        name = info.filename
+        if stat.S_ISLNK(info.external_attr >> 16):
+            refused.append(f"{name} (symlink)")
             continue
-        if name == "node_modules/.package-lock.json":
-            continue
-        package = owner(name, every) if name.startswith("node_modules/") else None
-        if package in production:
-            seen.add(package)
-        else:
+        package = allowed(name, every, production) if plain(name) else None
+        if package is None:
             refused.append(name)
+        elif package:
+            seen.add(package)
     missing = sorted(production - seen)
-    if "manifest.json" not in names:
+    if "manifest.json" not in [i.filename for i in infos]:
         missing.insert(0, "manifest.json")
 
     if refused or missing:

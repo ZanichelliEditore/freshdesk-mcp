@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+import stat
 import tempfile
 import unittest
 import zipfile
@@ -34,13 +35,19 @@ _GOOD = [
 ]
 
 
-def run(entries: list[str]) -> subprocess.CompletedProcess[str]:
-    """Run the script on a zip holding `entries`, against `_LOCK`."""
+def run(
+    entries: list[str], symlinks: tuple[str, ...] = ()
+) -> subprocess.CompletedProcess[str]:
+    """Run the script on a zip holding `entries` and `symlinks`, against `_LOCK`."""
     with tempfile.TemporaryDirectory() as tmp:
         bundle = Path(tmp) / "b.mcpb"
         with zipfile.ZipFile(bundle, "w") as archive:
             for name in entries:
                 archive.writestr(name, "x")
+            for name in symlinks:
+                info = zipfile.ZipInfo(name)
+                info.external_attr = (stat.S_IFLNK | 0o777) << 16
+                archive.writestr(info, "../../outside")
         lock = Path(tmp) / "package-lock.json"
         lock.write_text(json.dumps(_LOCK), encoding="utf-8")
         return subprocess.run(
@@ -93,6 +100,34 @@ class McpbListing(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 1)
         self.assertIn("node_modules/undici/node_modules/inner", result.stderr)
+
+    def test_names_that_are_not_plain_relative_paths_fail(self) -> None:
+        for bad in (
+            "dist/../secret",
+            "node_modules/undici/../../.env",
+            "node_modules/zod/./x.js",
+            "dist//x.js",
+            "/dist/x.js",
+            "dist\\x.js",
+            "C:/dist/x.js",
+        ):
+            with self.subTest(bad=bad):
+                result = run([*_GOOD, bad])
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(bad, result.stderr)
+
+    def test_nested_node_modules_not_in_the_lock_fails(self) -> None:
+        stray = "node_modules/undici/node_modules/stray/index.js"
+        result = run([*_GOOD, stray])
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(stray, result.stderr)
+
+    def test_symlink_fails(self) -> None:
+        for link in ("dist/link.js", "node_modules/zod/link"):
+            with self.subTest(link=link):
+                result = run(_GOOD, symlinks=(link,))
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(f"{link} (symlink)", result.stderr)
 
     def test_wrong_arguments_exit_2(self) -> None:
         result = subprocess.run(

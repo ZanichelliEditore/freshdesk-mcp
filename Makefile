@@ -41,19 +41,21 @@ quality: lint format-check typecheck test build ## full local gate
 
 # The public .mcpb (T-092, RFC 2026-11-27-mcpb-bundle decision 2): staged from
 # manifest.json, src/ compiled fresh and an `npm ci --omit=dev` tree, packed by
-# the locked mcpb, then its listing checked. dist/package.json makes the
-# compiled files ES modules without relying on Node's syntax detection.
+# the locked mcpb, then its listing checked. Bins run from node_modules/.bin, not
+# npx: a missing one stops the build instead of fetching a package by that name
+# (`npm exec --no` still asks the registry). dist/package.json makes the
+# compiled files ES modules without relying on syntax detection.
 MCPB_STAGE := build/mcpb
 MCPB_OUT := build/freshdesk-mcp.mcpb
 mcpb: ## build the public .mcpb into build/ from manifest.json, dist/ and production node_modules
 	rm -rf $(MCPB_STAGE) $(MCPB_OUT)
 	mkdir -p $(MCPB_STAGE)
-	npx tsc -p tsconfig.build.json --outDir $(MCPB_STAGE)/dist
+	node_modules/.bin/tsc -p tsconfig.build.json --outDir $(MCPB_STAGE)/dist
 	printf '{"type":"module"}\n' > $(MCPB_STAGE)/dist/package.json
 	cp manifest.json package.json package-lock.json $(MCPB_STAGE)/
 	cd $(MCPB_STAGE) && npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 	rm $(MCPB_STAGE)/package.json $(MCPB_STAGE)/package-lock.json
-	npx mcpb pack $(MCPB_STAGE) $(MCPB_OUT)
+	node_modules/.bin/mcpb pack $(MCPB_STAGE) $(MCPB_OUT)
 	python3 tools/checks/mcpb_listing.py $(MCPB_OUT) package-lock.json
 
 # Compiled out of the tree (tsconfig.smoke.json), then run. Never in `quality` or CI.
