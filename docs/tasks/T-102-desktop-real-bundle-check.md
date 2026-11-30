@@ -109,9 +109,19 @@ dummy keys, typed in the install form only, never in a manifest.
     17): LevelDB `.ldb`, 5 under `Session Storage`, 5 under
     `Local Storage/leveldb`, 3 under `IndexedDB` stores (claude.ai,
     `WebStorage`, one `Partitions` store); and four `vm_bundles/*.zst`.
-    Accepted under the acceptance's "compressed files ... listed" clause,
-    not as "not checked"; a raw search likely, not surely, sees a key
-    inside a Snappy block (Open doubts).
+    Closed after the scoped review round (security-reviewer, 2026-11-30),
+    so neither file kind is left "not checked":
+    - The four `.zst` were last modified 2026-11-24, before key A was
+      typed (the install screenshot is 11:13:41), so cannot hold A or B.
+    - Every `.ldb` present at 11:36 (9 tables; the A-time tables
+      `000008` to `000017` and `000204` to `000210` had been compacted
+      into them) decoded with a scratchpad pure-Python SSTable and
+      Snappy reader (`ldbdecode.py`, no dependency), exit 0, no table
+      failed; keys A and B in all five forms: 0. Control: decoding grew
+      every table (e.g. 16 KB to 60 KB) and raised `https` matches
+      (e.g. 11 raw to 122 decoded), so raw search alone would have
+      missed content. A value overwritten before a compaction is not
+      covered (Open doubts).
   - The installed `manifest.json` searched with the rest: 0.
   - The server was running with key A when searched: Desktop's server
     log shows a start at 11:17:44 (+01:00), the search ran at 11:18:50.
@@ -165,10 +175,12 @@ dummy keys, typed in the install form only, never in a manifest.
   stderr]`, not in the server's own `mcp-server-*.log`.
 
 ## Open doubts
-- LevelDB `.ldb` (Snappy) and `vm_bundles/*.zst` searched raw, not
-  decoded: a short random key usually stays a literal in Snappy, so
-  "likely seen", not proved. Decoding needs a new tool (a LevelDB or
-  Snappy reader; `zstd`). (code- and security-reviewer, 2026-11-30)
+- The `.ldb` tables searched at 11:18 and 11:22 no longer exist; their
+  live content was decoded in the tables that replaced them (11:36). A
+  value written and overwritten before a compaction would be missed.
+- The fix that closed the compressed files (decode and mtimes) came
+  after the scoped review round and was not reviewed (AGENTS.md rule 9:
+  no third round); the owner judges it.
 - Hex and URL-encoded forms not searched; the `v10` decode rules them
   out for the settings field only.
 - Places outside the searched folders not searched: the unified log,

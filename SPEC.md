@@ -356,7 +356,7 @@ Two levels:
 
 | Level | What | How |
 |---|---|---|
-| Personal | `FRESHDESK_DOMAIN`, `FRESHDESK_API_KEY`, the export directory (flag or env: `--export-dir`, else `FRESHDESK_EXPORT_DIR`) | env vars and the server's `args` (Claude Code) or `.mcpb` `user_config`, every field passed as env, never `args` (key marked `sensitive`: Claude Desktop stores it encrypted with Electron `safeStorage` (`__encrypted__:` + `v10` ciphertext in its extension settings file; encryption key by design in keychain `Claude Safe Storage`); not found in clear, UTF-16LE or base64 in its support or log folders, `manifest.json` included, LevelDB and `.zst` files searched raw, not decoded (T-102, 2026-11-30); RFC `2026-11-27-mcpb-bundle`) |
+| Personal | `FRESHDESK_DOMAIN`, `FRESHDESK_API_KEY`, the export directory (flag or env: `--export-dir`, else `FRESHDESK_EXPORT_DIR`) | env vars and the server's `args` (Claude Code) or `.mcpb` `user_config`, every field passed as env, never `args` (key marked `sensitive`: Claude Desktop stores it encrypted with Electron `safeStorage` (`__encrypted__:` + `v10` ciphertext in its extension settings file; encryption key by design in keychain `Claude Safe Storage`); not found in clear, UTF-16LE or base64 in its support or log folders, `manifest.json` included, LevelDB tables decoded too, `.zst` files older than the keys (T-102, 2026-11-30); RFC `2026-11-27-mcpb-bundle`) |
 | Team | enabled toolsets, field meanings and hidden fields, "uncategorised" definition, forward allow-list, caps, call budget, reserve % | JSON file, path via `FRESHDESK_MCP_CONFIG` / `user_config`; validated with zod at start, clear error on bad config |
 
 - **Uncategorised** default: a ticket where the configured category field
