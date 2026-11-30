@@ -18,7 +18,10 @@
 // Git is started by the injected `git` (./git.ts in the real run), so this
 // module starts no process. Not seen, by design of a search from the file's
 // directory: a work tree whose repository lives elsewhere and that holds no
-// .git (`git --git-dir=~/.cfg --work-tree=~`, `core.worktree`).
+// .git (`git --git-dir=~/.cfg --work-tree=~`, `core.worktree`); a .git
+// directory git does not accept (no HEAD: git skips it and answers
+// root-reached); a Linux bind mount of part of a work tree. Git is the first
+// `git` on the caller's PATH.
 
 import { realpathSync, statSync } from "node:fs";
 import { dirname } from "node:path";

@@ -251,6 +251,17 @@ Since bundles are unsigned (decision 4), repacking loses no signature.
 OD-34 as read above: no internal bundle is distributed before T-087 is
 `done`, whatever its toolsets (met).
 
+Note (2026-11-30, T-095): as built, two refusals are stricter than the
+text above: only git's exact root-reached answer (`fatal: not a git
+repository (or any of the parent directories): .git`, `LC_ALL=C`) counts
+as outside, since Apple git 2.54 reports a broken gitfile inside a tree as
+`fatal: not a git repository: (null)`; and a file with more than one hard
+link is refused. A search from the file's directory cannot see a work
+tree with no `.git` whose repository lives elsewhere (bare dotfiles,
+`core.worktree`), a `.git` git does not accept, or a Linux bind mount: the
+file's place (decision 7) is chosen with that in mind. The decision is
+unchanged.
+
 Rejected: (a) as first proposed, packing from the maintainer's working
 tree: the code in the bundle would be whatever is checked out and built
 locally, the stale-`dist/` risk the release RFC closed for npm. (b) a

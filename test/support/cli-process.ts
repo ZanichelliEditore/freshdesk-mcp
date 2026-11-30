@@ -11,7 +11,8 @@
 // ~/.npmrc (no token) and writes nothing outside the temporary directories.
 // And it runs git (T-095): `git init -q` and, through `make mcpb-internal`'s
 // own runner, `git rev-parse --git-dir`, each in a directory under
-// os.tmpdir(), with an env of PATH, LC_ALL=C and a HOME under os.tmpdir().
+// os.tmpdir(), with an env of PATH, LC_ALL=C and a HOME under os.tmpdir()
+// (the runner also sets GIT_DISCOVERY_ACROSS_FILESYSTEM=1).
 import { execFileSync, spawnSync } from "node:child_process";
 import { realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
