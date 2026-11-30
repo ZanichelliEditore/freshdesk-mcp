@@ -2,7 +2,7 @@
 
 - **Type:** build
 - **Phase:** M4
-- **Status:** todo
+- **Status:** doing (2026-11-30)
 - **Depends on:** T-092
 - **Created:** 2026-11-26 (sized 2026-11-30, `/decompose M4` amendment)
 

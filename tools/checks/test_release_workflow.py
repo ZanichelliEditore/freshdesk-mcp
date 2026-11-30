@@ -1,4 +1,4 @@
-"""T-045's checks on .github/workflows/release.yml (stdlib unittest, text-level).
+"""T-045 and T-094 checks on .github/workflows/release.yml (stdlib unittest, text-level).
 
 No YAML parser (no PyYAML: T-045). The workflow is read as text, comments
 dropped first, so a commented-out line counts for nothing. The helpers rely
@@ -11,10 +11,16 @@ drops any check): a ` #` inside a quoted string is taken for a comment; a
 publish spelled differently (`npx npm publish`, `npm pub`, a script that
 publishes) is not seen as one; a step mixing `--dry-run` with a real
 publish is taken for a dry run.
+
+The hash steps are the exception: their `run:` scripts are executed under
+bash, as Actions runs them, on synthetic files (T-094).
 """
 
 import json
+import os
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -114,12 +120,18 @@ def permissions(job: str) -> list[str] | None:
 
 
 def permission_problems(text: str) -> list[str]:
-    """Jobs whose permissions are not the allowed ones (publish: read + id-token)."""
+    """Jobs whose permissions are not the allowed ones (publish: read + id-token,
+    attach: contents write alone, pack: contents read stated)."""
+    exact = {
+        "publish": ["contents: read", "id-token: write"],
+        "attach": ["contents: write"],
+        "pack": ["contents: read"],
+    }
     problems = []
     for name, job in jobs(text).items():
         got = permissions(job)
-        if name == "publish":
-            if got != ["contents: read", "id-token: write"]:
+        if name in exact:
+            if got != exact[name]:
                 problems.append(name)
         elif got not in (None, ["contents: read"]):
             problems.append(name)
@@ -147,6 +159,38 @@ def normalised(job: str) -> list[str]:
 
 def step_has_if(step: str) -> bool:
     return re.search(r"(?m)^(        )?if:", step) is not None
+
+
+def run_script(step: str) -> str:
+    """A step's `run:` script: the inline value, or a `|` block dedented."""
+    lines = step.splitlines()
+    for i, line in enumerate(lines):
+        match = re.match(r"^(?:        )?run:[ \t]*(.*)$", line)
+        if not match:
+            continue
+        if match.group(1) != "|":
+            return match.group(1) + "\n"
+        body = []
+        for rest in lines[i + 1 :]:
+            if rest.strip() and not rest.startswith("          "):
+                break
+            body.append(rest[10:])
+        return "\n".join(body) + "\n"
+    return ""
+
+
+def run(script: str, cwd: str, env: dict[str, str]) -> int:
+    """Exit code of `script` under Actions' default shell for `run:`."""
+    shell = ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script]
+    full = {"PATH": os.environ["PATH"], **env}
+    done = subprocess.run(shell, cwd=cwd, env=full, capture_output=True, check=False)
+    return done.returncode
+
+
+def action_index(job: str) -> int:
+    """The job's one outward action: the real npm publish or the release."""
+    index = publish_index(job)
+    return index if index >= 0 else first_step_with(job, "gh release create")
 
 
 class Helpers(unittest.TestCase):
@@ -212,6 +256,8 @@ class ReleaseWorkflow(unittest.TestCase):
         cls.jobs = jobs(cls.raw)
         cls.publish = cls.jobs.get("publish", "")
         cls.dry_run = cls.jobs.get("dry-run", "")
+        cls.pack = cls.jobs.get("pack", "")
+        cls.attach = cls.jobs.get("attach", "")
 
     def test_one_job_publishes_and_it_is_publish(self) -> None:
         self.assertEqual(publishing_jobs(self.raw), ["publish"])
@@ -249,19 +295,24 @@ class ReleaseWorkflow(unittest.TestCase):
         for local in ("npm ci", "npm run build", "npm pack", "npm install", "tsc"):
             self.assertNotIn(local, self.publish)
 
-    def test_version_script_runs_on_the_tag_before_publish(self) -> None:
-        check = first_step_with(self.publish, 'release_version.py "$GITHUB_REF_NAME"')
-        self.assertGreaterEqual(check, 0)
-        self.assertLess(check, publish_index(self.publish))
-        self.assertNotIn("continue-on-error", self.publish)
+    def test_version_script_runs_on_the_tag_before_publish_and_attach(self) -> None:
+        for name in ("publish", "attach"):
+            job = self.jobs[name]
+            check = first_step_with(job, 'release_version.py "$GITHUB_REF_NAME"')
+            self.assertGreaterEqual(check, 0, name)
+            self.assertGreaterEqual(action_index(job), 0, name)
+            self.assertLess(check, action_index(job), name)
+            self.assertNotIn("continue-on-error", job, name)
 
-    def test_tagged_commit_must_be_on_main_before_publish(self) -> None:
-        check = first_step_with(
-            self.publish, 'git merge-base --is-ancestor "$GITHUB_SHA" origin/main'
-        )
-        self.assertGreaterEqual(check, 0)
-        self.assertLess(check, publish_index(self.publish))
-        self.assertRegex(steps(self.publish)[0], r"(?m)^\s+fetch-depth: 0$")
+    def test_tagged_commit_must_be_on_main_before_publish_and_attach(self) -> None:
+        for name in ("publish", "attach"):
+            job = self.jobs[name]
+            check = first_step_with(
+                job, 'git merge-base --is-ancestor "$GITHUB_SHA" origin/main'
+            )
+            self.assertGreaterEqual(check, 0, name)
+            self.assertLess(check, action_index(job), name)
+            self.assertRegex(steps(job)[0], r"(?m)^\s+fetch-depth: 0$", name)
 
     def test_trusted_publishing_with_provenance(self) -> None:
         self.assertEqual(key(self.publish, "environment"), "npm")
@@ -270,8 +321,17 @@ class ReleaseWorkflow(unittest.TestCase):
         self.assertIn("--access public", step)
         self.assertIn('node-version: "24.22.3"', self.publish)
 
-    def test_no_job_references_a_token_or_secret(self) -> None:
-        self.assertEqual(secret_references(self.raw), [])
+    def test_only_attach_references_a_token_and_only_to_create(self) -> None:
+        self.assertEqual(secret_references(self.raw), ["github.token"])
+        for name, job in self.jobs.items():
+            if name != "attach":
+                self.assertEqual(secret_references(job), [], name)
+        holders = [s for s in steps(self.attach) if secret_references(s)]
+        self.assertEqual(len(holders), 1)
+        self.assertIn("gh release create", holders[0])
+        self.assertRegex(
+            holders[0], r"(?m)^          GH_TOKEN: \$\{\{ github\.token \}\}$"
+        )
 
     def test_permissions(self) -> None:
         top = block(self.text, re.compile(r"^permissions:\s*$"), 0)
@@ -293,17 +353,34 @@ class ReleaseWorkflow(unittest.TestCase):
             "      contents: write\n      id-token: write\n",
         )
         self.assertEqual(permission_problems(publish), ["publish"])
+        attach = self.raw.replace(
+            "      contents: write\n", "      contents: write\n      id-token: write\n"
+        )
+        self.assertEqual(permission_problems(attach), ["attach"])
+        pack = re.sub(
+            r"(  pack:\n(?:    .*\n)*?)    permissions:\n      contents: read\n",
+            r"\1",
+            self.raw,
+        )
+        self.assertNotEqual(pack, self.raw)
+        self.assertEqual(permission_problems(pack), ["pack"])
 
     def test_checkouts_take_the_triggering_commit(self) -> None:
-        for name in ("build", "publish"):
+        for name in ("build", "publish", "pack", "attach"):
             self.assertNotRegex(self.jobs[name], r"(?m)^\s+ref:", name)
 
     def test_checks_and_publish_steps_are_unconditional(self) -> None:
-        for needle in ("release_version.py", "git merge-base --is-ancestor"):
-            index = first_step_with(self.publish, needle)
-            self.assertFalse(step_has_if(steps(self.publish)[index]), needle)
-        publish = steps(self.publish)[publish_index(self.publish)]
-        self.assertFalse(step_has_if(publish))
+        for name, recheck in (("publish", "sha256sum"), ("attach", "sha256sum")):
+            job = self.jobs[name]
+            for needle in (
+                "release_version.py",
+                "git merge-base --is-ancestor",
+                recheck,
+            ):
+                index = first_step_with(job, needle)
+                self.assertGreaterEqual(index, 0, (name, needle))
+                self.assertFalse(step_has_if(steps(job)[index]), (name, needle))
+            self.assertFalse(step_has_if(steps(job)[action_index(job)]), name)
         self.assertTrue(step_has_if("if: false\n        run: x\n"))
         self.assertTrue(step_has_if("run: x\n        if: false\n"))
 
@@ -332,6 +409,143 @@ class ReleaseWorkflow(unittest.TestCase):
             self.assertEqual(
                 normalised(self.jobs[ours]), normalised(quality[theirs]), ours
             )
+
+
+class BundleAndHashes(unittest.TestCase):
+    """T-094: the pack and attach jobs, and the SHA-256 each consumer rechecks."""
+
+    # producer job, the file it hashes, consumer job, where the consumer finds it
+    PAIRS = (
+        ("build", "zanichelli-freshdesk-mcp-1.0.0.tgz", "publish", "package"),
+        ("pack", "build/freshdesk-mcp.mcpb", "attach", "mcpb"),
+    )
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.raw = WORKFLOW.read_text(encoding="utf-8")
+        cls.jobs = jobs(cls.raw)
+        cls.pack = cls.jobs.get("pack", "")
+        cls.attach = cls.jobs.get("attach", "")
+
+    def hash_step(self, job: str) -> str:
+        found = [s for s in steps(self.jobs[job]) if re.match(r"id: hash$", s, re.M)]
+        self.assertEqual(len(found), 1, job)
+        return found[0]
+
+    def recheck_step(self, job: str) -> str:
+        found = [s for s in steps(self.jobs[job]) if "sha256sum" in run_script(s)]
+        self.assertEqual(len(found), 1, job)
+        return found[0]
+
+    def test_producers_give_the_hash_as_a_job_output(self) -> None:
+        for producer, _, _, _ in self.PAIRS:
+            job = self.jobs[producer]
+            outputs = block(job, re.compile(r"^    outputs:\s*$"), 4)
+            self.assertEqual(
+                outputs.strip(), "sha256: ${{ steps.hash.outputs.sha256 }}", producer
+            )
+            index = steps(job).index(self.hash_step(producer))
+            upload = first_step_with(job, "actions/upload-artifact@")
+            self.assertGreaterEqual(upload, 0, producer)
+            self.assertLess(index, upload, producer)
+
+    def test_consumers_recheck_before_they_act(self) -> None:
+        for producer, _, consumer, _ in self.PAIRS:
+            job = self.jobs[consumer]
+            step = self.recheck_step(consumer)
+            self.assertRegex(
+                step,
+                rf"(?m)^          EXPECTED: \$\{{\{{ needs\.{producer}\.outputs\.sha256 \}}\}}$",
+            )
+            index = steps(job).index(step)
+            self.assertLess(first_step_with(job, "actions/download-artifact@"), index)
+            self.assertLess(index, action_index(job), consumer)
+
+    def test_hash_round_trip_passes_and_every_mismatch_is_refused(self) -> None:
+        for producer, path, consumer, folder in self.PAIRS:
+            make = run_script(self.hash_step(producer))
+            check = run_script(self.recheck_step(consumer))
+            name = Path(path).name
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp, "github_output")
+                src = Path(tmp, "src", path)
+                src.parent.mkdir(parents=True)
+                src.write_bytes(b"bundle bytes")
+                code = run(make, str(Path(tmp, "src")), {"GITHUB_OUTPUT": str(out)})
+                self.assertEqual(code, 0, producer)
+                line = out.read_text().strip()
+                self.assertRegex(line, r"^sha256=[0-9a-f]{64}$", producer)
+                good = line.split("=", 1)[1]
+
+                dst = Path(tmp, "dst", folder, name)
+                dst.parent.mkdir(parents=True)
+                cwd = str(Path(tmp, "dst"))
+                dst.write_bytes(b"bundle bytes")
+                self.assertEqual(run(check, cwd, {"EXPECTED": good}), 0, consumer)
+                self.assertNotEqual(run(check, cwd, {"EXPECTED": ""}), 0, consumer)
+                self.assertNotEqual(run(check, cwd, {"EXPECTED": "0" * 64}), 0)
+                dst.write_bytes(b"bundle bytez")
+                self.assertNotEqual(run(check, cwd, {"EXPECTED": good}), 0, consumer)
+                dst.write_bytes(b"bundle bytes")
+                extra = dst.with_name("other" + dst.suffix)
+                extra.write_bytes(b"bundle bytes")
+                self.assertNotEqual(run(check, cwd, {"EXPECTED": good}), 0, consumer)
+                extra.unlink()
+                dst.unlink()
+                self.assertNotEqual(run(check, cwd, {"EXPECTED": good}), 0, consumer)
+
+                src.unlink()
+                code = run(make, str(Path(tmp, "src")), {"GITHUB_OUTPUT": str(out)})
+                self.assertNotEqual(code, 0, f"{producer} with no file")
+
+    def test_pack_is_read_only_and_uploads_the_bundle(self) -> None:
+        self.assertEqual(permissions(self.pack), ["contents: read"])
+        self.assertEqual(needs(self.pack), {"quality", "gitleaks"})
+        self.assertEqual(key(self.pack, "if"), "")
+        self.assertEqual(key(self.pack, "environment"), "")
+        self.assertRegex(steps(self.pack)[0], r"(?m)^\s+persist-credentials: false$")
+        order = [
+            first_step_with(self.pack, s)
+            for s in ("npm ci", "make mcpb", "id: hash", "actions/upload-artifact@")
+        ]
+        self.assertTrue(all(i >= 0 for i in order) and order == sorted(order), order)
+        upload = steps(self.pack)[order[-1]]
+        self.assertRegex(upload, r"(?m)^\s+name: mcpb$")
+        self.assertRegex(upload, r"(?m)^\s+path: build/freshdesk-mcp\.mcpb$")
+        self.assertRegex(upload, r"(?m)^\s+if-no-files-found: error$")
+
+    def test_attach_runs_on_a_tag_push_after_every_check(self) -> None:
+        self.assertEqual(key(self.attach, "if"), PUBLISH_IF)
+        self.assertEqual(needs(self.attach), {"quality", "gitleaks", "build", "pack"})
+        self.assertEqual(key(self.attach, "environment"), "")
+        self.assertRegex(steps(self.attach)[0], r"(?m)^\s+persist-credentials: false$")
+        self.assertNotRegex(self.attach, r"\bnpm\b|\bnpx\b|setup-node")
+        download = steps(self.attach)[
+            first_step_with(self.attach, "actions/download-artifact@")
+        ]
+        self.assertRegex(download, r"(?m)^\s+name: mcpb$")
+
+    def test_the_one_gh_command_is_release_create_with_verify_tag(self) -> None:
+        calls = []
+        for job in self.jobs.values():
+            for step in steps(job):
+                calls += re.findall(r"(?m)(?:^|[;&|(]\s*)(gh\s.*)$", run_script(step))
+        self.assertEqual(len(calls), 1, calls)
+        self.assertTrue(
+            calls[0].startswith('gh release create "$GITHUB_REF_NAME" --verify-tag '),
+            calls[0],
+        )
+        step = steps(self.attach)[action_index(self.attach)]
+        self.assertIn("mcpb/freshdesk-mcp.mcpb", run_script(step))
+        self.assertIn("$SHA256", run_script(step))
+        self.assertRegex(
+            step, r"(?m)^          SHA256: \$\{\{ needs\.pack\.outputs\.sha256 \}\}$"
+        )
+
+    def test_run_script_reads_both_forms(self) -> None:
+        self.assertEqual(run_script("name: x\n        run: echo a\n"), "echo a\n")
+        block_step = "name: x\n        run: |\n          a\n\n          b\n"
+        self.assertEqual(run_script(block_step), "a\n\nb\n")
 
 
 class PackageMetadata(unittest.TestCase):

@@ -2,7 +2,14 @@ name: release
 # Publishes @zanichelli/freshdesk-mcp to public npm when a v* tag is pushed
 # (RFC 2026-11-25, release on npm): npm trusted publishing over OIDC from the
 # environment `npm`, which only v* tags can enter. No npm token, no secret.
-# workflow_dispatch runs the same chain and a dry run that publishes nothing.
+# The same tag gets a GitHub release with the public .mcpb and its SHA-256
+# (RFC 2026-11-27-mcpb-bundle decision 5): `pack` builds it read-only,
+# `attach` alone has contents: write and the run's github.token.
+# Each consumer recomputes the SHA-256 its producer gave as a job output and
+# refuses a mismatch: transit integrity only, no guard on the build itself
+# (owner, 2026-11-30).
+# workflow_dispatch runs the same chain, packs the bundle, and a dry run that
+# publishes nothing.
 # Checked by tools/checks/test_release_workflow.py (keep its layout: jobs at
 # two spaces, job keys at four, steps at six).
 on:
@@ -71,6 +78,8 @@ jobs:
   build:
     needs: [quality, gitleaks]
     runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.hash.outputs.sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -81,6 +90,13 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm pack
+      - id: hash
+        name: tarball SHA-256 as a job output
+        run: |
+          set -- *.tgz
+          test "$#" -eq 1
+          test -f "$1"
+          echo "sha256=$(sha256sum "$1" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
@@ -113,8 +129,87 @@ jobs:
         with:
           name: package
           path: package
+      - name: tarball equals build's SHA-256
+        env:
+          EXPECTED: ${{ needs.build.outputs.sha256 }}
+        run: |
+          set -- package/*.tgz
+          test "$#" -eq 1
+          test -f "$1"
+          test "$(sha256sum "$1" | cut -d' ' -f1)" = "$EXPECTED" || {
+            echo "::error::$1 does not match build's SHA-256"; exit 1; }
       - name: publish
         run: npm publish ./package/*.tgz --provenance --access public
+  # The public .mcpb, built by `make mcpb` with read rights only: the mcpb
+  # tool's dependency tree runs here, never in a job that can write.
+  pack:
+    needs: [quality, gitleaks]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      sha256: ${{ steps.hash.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Desktop's Node as T-091 measured it.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.3"
+      - run: npm ci
+      - run: make mcpb
+      - id: hash
+        name: bundle SHA-256 as a job output
+        run: |
+          set -- build/*.mcpb
+          test "$#" -eq 1
+          test -f "$1"
+          echo "sha256=$(sha256sum "$1" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mcpb
+          path: build/freshdesk-mcp.mcpb
+          if-no-files-found: error
+  # The only job with contents: write: the same tag checks as publish, then
+  # one `gh release create`. No npm, no npx, no checkout credentials kept.
+  attach:
+    needs: [quality, gitleaks, build, pack]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: tag equals the package.json version
+        run: python3 tools/checks/release_version.py "$GITHUB_REF_NAME"
+      - name: tagged commit is on main
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
+            echo "::error::$GITHUB_SHA is not an ancestor of origin/main"; exit 1; }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mcpb
+          path: mcpb
+      - name: bundle equals pack's SHA-256
+        env:
+          EXPECTED: ${{ needs.pack.outputs.sha256 }}
+        run: |
+          set -- mcpb/*.mcpb
+          test "$#" -eq 1
+          test -f "$1"
+          test "$(sha256sum "$1" | cut -d' ' -f1)" = "$EXPECTED" || {
+            echo "::error::$1 does not match pack's SHA-256"; exit 1; }
+      - name: create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA256: ${{ needs.pack.outputs.sha256 }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --notes "freshdesk-mcp.mcpb SHA-256: $SHA256" mcpb/freshdesk-mcp.mcpb
   # Manual check of the chain and the tarball. No id-token, no environment,
   # no --provenance. publishConfig.provenance does not apply here: npm 11
   # signs provenance only inside the real publish call, which --dry-run
