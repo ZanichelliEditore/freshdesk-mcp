@@ -2,7 +2,7 @@
 
 - **Type:** build
 - **Phase:** M4
-- **Status:** doing (2026-11-30)
+- **Status:** done (2026-11-30)
 - **Depends on:** T-092
 - **Created:** 2026-11-26 (sized 2026-11-30, `/decompose M4` amendment)
 
@@ -75,18 +75,54 @@ artifact; `dry-run` red for a reason outside this task (`npm publish
 *Filled at `/handoff`:*
 
 ## Done
-Commits and tests, not narration.
+- `3af8483`: `.github/workflows/release.yml` jobs `pack` (`contents: read`,
+  `make mcpb`, artifact `mcpb`, output `sha256`) and `attach` (`contents:
+  write`, publish's `if:`, both tag checks, recheck, one `gh release
+  create "$GITHUB_REF_NAME" --verify-tag`); `build` output `sha256`,
+  rechecked by `publish`. Tests in `tools/checks/test_release_workflow.py`
+  (`BundleAndHashes::*`, `ReleaseWorkflow::test_only_attach_references_a_token_and_only_to_create`,
+  `ReleaseWorkflow::test_version_script_runs_on_the_tag_before_publish_and_attach`,
+  `ReleaseWorkflow::test_tagged_commit_must_be_on_main_before_publish_and_attach`).
+  Red first: 9 failures, 3 errors before the workflow edit.
+- `bd4f764` (review fixes): hashes assigned first and refused unless 64
+  hex digits, `EXPECTED` included; tests run the scripts under `bash -e`
+  with unreadable-file cases;
+  `BundleAndHashes::test_attach_runs_on_a_tag_push_after_every_check`
+  pins attach's actions to checkout and download-artifact;
+  `test_every_checkout_drops_its_credentials`,
+  `test_no_run_script_interpolates_an_expression`;
+  `docs/architecture/overview.md` CI line.
+- Mutation check (main session, 2026-11-30): 17 hand mutations of
+  `release.yml` (no `--verify-tag`, wrong `needs`, `pack` with write,
+  recheck removed, credentials kept, extra `gh`, extra secret, token in
+  `dry-run`, extra action in attach, `${{` in `run:`, format checks
+  removed, and more): each one turned the suite red.
+- Dispatch run on `3af8483`:
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46403091149.
+  `quality` (22.19, 24), `gitleaks`, `build` and `pack` green, artifact
+  `mcpb` 2953023 bytes; `dry-run` red (`npm error You cannot publish over
+  the previously published versions: 0.3.1.`); accepted by the owner,
+  2026-11-30 (amendment above, `122a3d4`).
+- `make quality` on `bd4f764`: Vitest 59 files, 4844 tests passed;
+  `tools/checks` "Ran 159 tests", OK; gitleaks Passed.
 
 ## Dead ends
-none
+- A first mutation of "an extra `gh` command" hit the comment line naming
+  `gh release create`, not the step, and passed; re-anchored on the step,
+  it failed as it should. Not a test gap.
 
 ## Open doubts
-none
+- `attach` and `publish`'s recheck have not run in CI: only a `v*` tag
+  reaches them (T-098). Watch that first run, including
+  `download-artifact` in a job holding only `contents: write`.
+- `dry-run` is red on every `workflow_dispatch` until `package.json` holds
+  an unpublished version; no row raised (owner chose option 1 alone,
+  2026-11-30); parked in `docs/improvements.md` entry `bd4f764`.
+- `code-reviewer` made one no-op Bash call (`echo skip`) in the full
+  round, against rule 8.
 
 ## Context pressure
-low | ok | tight | overflowed — and, if tight or overflowed, how it should
-have been split.
+ok
 
 ## Next action
-Only if the status is still `doing`: the exact first step for the next
-session.
+none (done).
