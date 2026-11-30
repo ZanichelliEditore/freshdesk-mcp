@@ -123,8 +123,7 @@ li richiama per inviare. Prima di approvare controlla:
 - che il **numero del ticket** sia quello che intendi: il testo di un
   ticket può portare Claude verso un ticket o un destinatario sbagliato;
 - il **testo**, parola per parola: è quello che leggerà il cliente;
-- i **destinatari**. Freshdesk può mettere in copia anche le persone già
-  in copia (CC) sul ticket, che l'anteprima non mostra né controlla.
+- i **destinatari** mostrati nell'anteprima.
 
 Il codice di invio (`send_id`) che l'anteprima restituisce vale per un
 solo invio e scade dopo 15 minuti.

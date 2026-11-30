@@ -10,14 +10,13 @@
 //     the user reads what the customer will read.
 //   - The recipients are the caller's; the requester is named as "the
 //     ticket's requester", never by address (OD-27), and never in place of a
-//     `to` it is given: every address handed in is shown. A reply and a public note
-//     carry OD-21's sentence on the ticket's existing CC addresses.
+//     `to` it is given: every address handed in is shown. OD-21's sentence on
+//     the ticket's own CC addresses was dropped (owner, 2026-11-27; RFC
+//     "Amendments", 2026-11-30): the copies are accepted Freshdesk behaviour.
 
 /** The SPEC §9 sentence, word for word. */
 const NOT_SENT =
   "Not sent. Show the user the exact text and recipients; call again with `confirm: true` and this `send_id` only after they approve.";
-const EXISTING_CC =
-  "Freshdesk may also copy the ticket's existing CC addresses, which this tool does not check.";
 const REQUESTER = "the ticket's requester";
 
 export type SendTool = "reply_to_ticket" | "forward_ticket" | "add_public_note";
@@ -54,7 +53,6 @@ export function notSent(input: NotSentInput): NotSentResult {
     `Ticket ${input.ticket_id}: check with the user that ticket ${input.ticket_id} is the ticket they mean.`,
     NOT_SENT,
   ];
-  if (toRequester) sentences.push(EXISTING_CC);
   return {
     ticket_id: input.ticket_id,
     sent: false,

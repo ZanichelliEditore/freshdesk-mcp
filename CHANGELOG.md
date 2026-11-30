@@ -5,6 +5,13 @@ and stay 0.x until milestone M4, then 1.0.0.
 
 ## Unreleased
 
+- **Changed:** `reply_to_ticket` and `add_public_note` no longer say that
+  Freshdesk may also copy the ticket's own CC addresses, in their
+  descriptions or in the "Not sent" result; README and the operator guide
+  drop it too. Freshdesk still copies them: accepted by the owner as
+  standard Freshdesk behaviour (RFC `2026-11-26-send-safety-core`,
+  "Amendments", 2026-11-30).
+
 ## 1.0.0 (2026-11-30)
 
 - **Added:** a Claude Desktop bundle (`.mcpb`), attached unsigned to the

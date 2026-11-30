@@ -153,16 +153,13 @@ the requester can see and may be emailed. A sent mail cannot be taken back.
   that `send_id`, sends, once. Check the ticket id in the prompt: it decides
   who receives the reply.
 - A reply goes to the ticket's requester. Its `cc` takes only addresses on
-  `forward_allow_list`; there is no `to` and no `bcc`. Freshdesk may also
-  copy the ticket's existing CC addresses, which the tool does not check.
+  `forward_allow_list`; there is no `to` and no `bcc`.
 - A forward's `to` (at least one) and `cc` take only addresses on
   `forward_allow_list`, at most 10 in all, and there is no `bcc`. The
   ticket's content, and possibly its conversation, leaves Freshdesk; its
   attachments are never forwarded.
 - A public note takes no recipient: the requester can see it and Freshdesk
-  may email it to them, and may also copy the ticket's existing CC
-  addresses, which the tool does not check. A private note is `add_note`'s,
-  in `write`.
+  may email it to them. A private note is `add_note`'s, in `write`.
 - Freshdesk automations may act on a reply or a public note, as on an
   agent's.
 

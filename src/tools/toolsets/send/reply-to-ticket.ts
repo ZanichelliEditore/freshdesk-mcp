@@ -64,7 +64,7 @@ export function replyToTicket(entry: ReplyToTicketEntry): Tool<typeof input> {
       "Sends a public reply to that ticket's requester, usually a customer: the mail cannot be taken back.",
       "Two calls. Without confirm, nothing is sent: the result shows the ticket id, the exact text and the recipients, and a send_id. Show them to the user; only after they approve, call again with the same ticket_id, body and cc, confirm: true and that send_id. A send_id sends at most once and expires after 15 minutes.",
       "The body is plain text, sent as the customer will read it (no HTML). There is no to and no bcc: the reply goes to the ticket's requester; cc takes only addresses on the team's forward_allow_list, at most 10.",
-      "Freshdesk may also copy the ticket's existing CC addresses, which this tool does not check. Freshdesk automations may act on the reply.",
+      "Freshdesk automations may act on the reply.",
       "Never choose 'always allow' for this tool, or for any tool of the send toolset: the approval prompt is the check that a person read the reply.",
       "Returns the ticket id, the conversation id of the reply and api_calls_used, never an email address.",
     ].join(" "),

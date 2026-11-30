@@ -18,7 +18,7 @@
 //   - Two calls (OD-20): without `confirm`, the core mints a `send_id` and
 //     sends nothing; the tool returns src/tools/confirm.ts's "Not sent"
 //     result, ticket id first, the requester named "the ticket's requester"
-//     and OD-21's sentence on the ticket's existing CCs. With `confirm: true`
+//     (OD-21's CC sentence dropped, RFC "Amendments", 2026-11-30). With `confirm: true`
 //     and that `send_id`, the core sends, once (OD-33).
 //   - The result, sent, not sent or failed, is ./outcome.ts's, the rule
 //     every send tool shares: no address in it, and a failure after the POST
@@ -67,7 +67,7 @@ export function addPublicNote(entry: AddPublicNoteEntry): Tool<typeof input> {
       "Adds a public note to that ticket: the requester, usually a customer, can see it and may be emailed by Freshdesk, and a mail cannot be taken back.",
       "Two calls. Without confirm, nothing is sent: the result shows the ticket id, the exact text and who can see it, and a send_id. Show them to the user; only after they approve, call again with the same ticket_id and body, confirm: true and that send_id. A send_id sends at most once and expires after 15 minutes.",
       "The body is plain text, shown as the customer will read it (no HTML). There is no recipient input, no private input and no agent notification: a private note is add_note's, in the write toolset.",
-      "Freshdesk may also copy the ticket's existing CC addresses, which this tool does not check. Freshdesk automations may act on the note.",
+      "Freshdesk automations may act on the note.",
       "Never choose 'always allow' for this tool, or for any tool of the send toolset: the approval prompt is the check that a person read the note.",
       "Returns the ticket id, the conversation id of the note and api_calls_used, never an email address.",
     ].join(" "),

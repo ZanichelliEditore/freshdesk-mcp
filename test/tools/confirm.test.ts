@@ -97,8 +97,8 @@ describe("notSent", () => {
     expect(result.recipients.to).toEqual([REQUESTER, "x@example.com"]);
   });
 
-  it.each([reply, note])("$tool: carries OD-21's CC sentence", (input) => {
-    expect(notSent(input).note).toContain(CC_SENTENCE);
+  it.each([reply, note])("$tool: no CC sentence (dropped, RFC Amendments 2026-11-30)", (input) => {
+    expect(notSent(input).note).not.toContain("existing CC");
   });
 
   it("forward: no CC sentence (a forward goes only to the addresses given)", () => {

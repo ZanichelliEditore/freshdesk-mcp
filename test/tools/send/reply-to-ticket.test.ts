@@ -150,9 +150,7 @@ describe("reply_to_ticket: two calls", () => {
     expect(note.startsWith(`Ticket ${ID}: check with the user that ticket ${ID}`)).toBe(true);
     expect(note).toContain("is the ticket they mean");
     expect(note).toContain("call again with `confirm: true` and this `send_id`");
-    expect(note).toContain(
-      "Freshdesk may also copy the ticket's existing CC addresses, which this tool does not check.",
-    );
+    expect(note).not.toContain("existing CC");
     expect(value.send_id).toEqual(expect.any(String));
     expect(value.expires_at).toEqual(expect.any(String));
   });
@@ -530,15 +528,13 @@ describe("reply_to_ticket: registration", () => {
     expect(tools.map((item) => item.name)).not.toContain(TOOL);
   });
 
-  it("its description asks to check the ticket first, names the existing CCs and says never always allow", async () => {
+  it("its description asks to check the ticket first, no longer names the existing CCs and says never always allow", async () => {
     const tools = await listTools(await session());
     const description = tools.find((item) => item.name === TOOL)!.description;
     expect(
       description.startsWith("First check with the user that ticket_id is the ticket they mean"),
     ).toBe(true);
-    expect(description).toContain(
-      "Freshdesk may also copy the ticket's existing CC addresses, which this tool does not check.",
-    );
+    expect(description).not.toContain("existing CC");
     expect(description).toMatch(/Never choose 'always allow' for this tool/);
     expect(description).toMatch(/Freshdesk automations may act on the reply/);
     expect(description).toMatch(/Cost: 0 API calls without confirm/);
