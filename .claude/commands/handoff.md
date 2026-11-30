@@ -14,7 +14,7 @@ Close the current task and prepare the next session. Follow these steps in order
 7. If `.claude/.compacted` exists, delete it now (the handoff you just wrote supersedes the compacted context).
 8. Commit everything with the task id in the message (`T-NNN: <what changed>`). Never `--no-verify`. Then `git push`: **a handoff describes a pushed commit**, not a local one. Then observe CI for that commit (`gh run list --workflow=quality.yml --commit <hash>`, `gh run watch <id>`) and record in HANDOFF.md the hash, the run URL and `green`, or `red` with the reason under "Known red".
 
-   The commit is already pushed by then, so record it in a follow-up stamp commit (`T-NNN: stamp handoff hash and CI`) and push that too; never amend a commit that is already on the remote. `/pickup` expects HEAD to be exactly this stamp commit.
+   The commit is already pushed by then, so record it in a follow-up stamp commit (`T-NNN: stamp handoff hash and CI [skip ci]`; GitHub then runs no push or pull_request workflow for it, since it changes only HANDOFF.md and CI already ran on the commit it describes) and push that too; never amend a commit that is already on the remote. `/pickup` expects HEAD to be exactly this stamp commit.
 
    If CI cannot be observed (no `gh`, no remote, no run appears), write exactly that in HANDOFF.md and say it to the owner. Never write "green" for a run you did not see. A red CI is a red `make quality`: fix it, or describe precisely what is red and why, and tell the owner. A fix is a new pushed commit: it becomes the hash HANDOFF.md describes, CI is observed again for it, and the stamp commit follows the last fix.
 9. Tell the owner: "Handoff written at <hash>; CI <green | red | unobserved>. Close this session." Do not start anything else.

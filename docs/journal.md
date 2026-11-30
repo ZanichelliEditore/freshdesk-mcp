@@ -214,3 +214,4 @@ stands for. End an entry with the task id it came from.
 ## 2026-11-30
 
 - A search for a secret in an app's files proves little by an ASCII `grep` alone: Electron stores may hold it as UTF-16LE, base64 at any of three offsets, or compressed, and macOS's BSD `grep` has no `-P`, so a prescribed `grep -P` errors instead of counting. A recheck needs every form, a command that ran without error, and positive evidence of where the secret is kept; anything less is "unresolved". (M4 decompose amendment)
+- `.claude/commands/handoff.md` is a faigo-managed file (its hash is in `.faigo.json`); step 8's stamp message now ends in `[skip ci]` (owner, 2026-11-30, a local edit, not upstream). A faigo `update` will see the hash differ: keep the `[skip ci]` suffix when merging it, or carry it upstream. (improvement `6d73e91`)
