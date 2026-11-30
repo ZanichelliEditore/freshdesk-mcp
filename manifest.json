@@ -1,0 +1,56 @@
+{
+  "manifest_version": "0.2",
+  "name": "freshdesk-mcp",
+  "display_name": "Freshdesk MCP",
+  "version": "0.3.1",
+  "description": "Triage, categorise, draft replies, hand off and analyse Freshdesk tickets through Claude.",
+  "author": {
+    "name": "Zanichelli Editore"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZanichelliEditore/freshdesk-mcp"
+  },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/cli.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/cli.js"],
+      "env": {
+        "FRESHDESK_DOMAIN": "${user_config.domain}",
+        "FRESHDESK_API_KEY": "${user_config.api_key}",
+        "FRESHDESK_MCP_CONFIG": "${user_config.team_config}",
+        "FRESHDESK_EXPORT_DIR": "${user_config.export_dir}"
+      }
+    }
+  },
+  "user_config": {
+    "domain": {
+      "type": "string",
+      "title": "Freshdesk domain",
+      "description": "Your Freshdesk host, <name>.freshdesk.com, with no https:// and no path.",
+      "required": true
+    },
+    "api_key": {
+      "type": "string",
+      "title": "Freshdesk API key",
+      "description": "Your personal API key, from your Freshdesk profile settings.",
+      "required": true,
+      "sensitive": true
+    },
+    "team_config": {
+      "type": "file",
+      "title": "Team config file",
+      "description": "The team's JSON config file. Leave empty to use the defaults.",
+      "required": false
+    },
+    "export_dir": {
+      "type": "directory",
+      "title": "Export directory",
+      "description": "Where export_tickets writes its files. Leave empty to disable exports.",
+      "required": false
+    }
+  }
+}

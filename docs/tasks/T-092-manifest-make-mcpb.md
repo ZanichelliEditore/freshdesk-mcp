@@ -2,7 +2,7 @@
 
 - **Type:** build
 - **Phase:** M4
-- **Status:** todo
+- **Status:** doing (2026-11-30)
 - **Depends on:** T-093
 - **Created:** 2026-11-26 (sized 2026-11-30, `/decompose M4` amendment)
 
@@ -51,6 +51,17 @@ placeholders `src/config.ts` takes as unset (T-093); no `FRESHDESK_HOST_OVERRIDE
 no account value. `make mcpb` writes a bundle whose listing holds only
 `manifest.json`, `dist/` and production `node_modules` (no
 devDependency); `make help` lists it; `make quality` green.
+
+*Owner's answers (2026-11-30):*
+- "`args` is empty" reads as RFC decision 1's "no `user_config` in
+  `args`": `args` is exactly `["${__dirname}/dist/cli.js"]`, the entry
+  point, which Desktop needs to start the server. T-102's install shows
+  Desktop expands it.
+- `@anthropic-ai/mcpb@2.1.2` (latest) fails CI's `npm audit
+  --audit-level=high`: its `zod` 3.25.76 (GHSA-mrhx-c7xc-m3w5, no fixed
+  3.x) and `tmp` 0.0.33 (GHSA-ph9p-34f9-6g65). `package.json`
+  `overrides` force mcpb's `zod` to 4.6.7 and `tmp` to 0.2.7; `make mcpb`
+  must show packing still works.
 
 ---
 *Filled at `/handoff`:*
