@@ -5,6 +5,18 @@ and stay 0.x until milestone M4, then 1.0.0.
 
 ## Unreleased
 
+## 1.0.0 (2026-11-30)
+
+- **Added:** a Claude Desktop bundle (`.mcpb`), attached unsigned to the
+  GitHub release with its SHA-256 in the release notes. Install it by
+  double-click; Desktop asks for the Freshdesk domain and API key, and
+  optionally for the team file and the export folder.
+- **Added:** `docs/guida-operatore.md`, the operator guide in Italian:
+  installing the bundle, getting the API key, and every tool of `core`,
+  `write` and `send`.
+- **Fixed:** an optional Desktop field left empty no longer stops the
+  server: `FRESHDESK_MCP_CONFIG` or `FRESHDESK_EXPORT_DIR` equal to exactly
+  `${user_config.<its field>}` is taken as unset.
 - **Added:** `add_public_note` in `send`: a public note (`private: false`) on
   a ticket, in two calls as `reply_to_ticket`. No recipient, `private`,
   `notify_emails`, `user_id` or `incoming` input; the requester can see the
@@ -21,13 +33,11 @@ and stay 0.x until milestone M4, then 1.0.0.
   text, the recipients and a `send_id`; the second, with `confirm: true` and
   that `send_id`, sends once). `cc` only from `forward_allow_list`, no `to`
   or `bcc`; Freshdesk may also copy the ticket's existing CCs. Never "always
-  allow" a `send` tool. No release that accepts `send` before T-087 is done
-  (RFC `2026-11-26-send-safety-core`, OD-34).
+  allow" a `send` tool.
 - **Added:** the `write` toolset registers when the team file's `toolsets`
   enables it, with its first tool, `update_ticket`: status (Resolved and
   Closed included), priority, type, group, agent, custom fields by label,
-  and tags added or removed. Not for release before the rest of `write`
-  (`add_note`, `categorize_tickets`, `hand_off_draft`) is in (PLAN OD-16).
+  and tags added or removed.
 - **Added:** `add_note` in `write`: a private note on a ticket, always
   private, notifying agents named by id (looked up with `list_agents`). It
   returns the note's id and the agent ids notified, never an email address.
