@@ -60,11 +60,16 @@ mcpb: ## build the public .mcpb into build/ from manifest.json, dist/ and produc
 
 # The internal bundle's refusals on TEAM_CONFIG (T-095; RFC 2026-11-27-mcpb-bundle
 # decisions 6 to 8): inside a git working tree or git cannot say, invalid for the
-# server's schema, toolsets outside scripts/mcpb-internal/toolsets.ts. Compiled
-# out of the tree like the smoke. Download, hash check and repack: T-103.
+# server's schema, toolsets outside scripts/mcpb-internal/toolsets.ts. With
+# TAG (T-103): download the tag's public bundle, check its SHA-256 against the
+# release notes, unpack, bake TEAM_CONFIG in and repack into OUT, outside any
+# git working tree (scripts/mcpb-internal/build.ts). Compiled out of the tree
+# like the smoke.
 MCPB_INTERNAL_OUT := node_modules/.cache/freshdesk-mcp-mcpb-internal
 mcpb-internal: export override TEAM_CONFIG := $(value TEAM_CONFIG)
-mcpb-internal: ## the internal bundle's refusals on a team config (maintainer; TEAM_CONFIG=<path>): the refusal, or "TEAM_CONFIG passes"
+mcpb-internal: export override TAG := $(value TAG)
+mcpb-internal: export override OUT := $(value OUT)
+mcpb-internal: ## the internal bundle (maintainer; TAG=v<x.y.z> TEAM_CONFIG=<path> OUT=<file.mcpb>): its path and SHA-256, or the refusal; without TAG, TEAM_CONFIG's refusals only
 	node_modules/.bin/tsc -p tsconfig.mcpb-internal.json
 	printf '{"type":"module"}\n' > $(MCPB_INTERNAL_OUT)/package.json
 	node --no-experimental-detect-module $(MCPB_INTERNAL_OUT)/scripts/mcpb-internal/cli.js

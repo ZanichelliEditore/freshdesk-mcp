@@ -23,8 +23,8 @@
 // root-reached); a Linux bind mount of part of a work tree. Git is the first
 // `git` on the caller's PATH.
 
-import { realpathSync, statSync } from "node:fs";
-import { dirname } from "node:path";
+import { lstatSync, realpathSync, statSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { ConfigError, loadTeamConfig, type TeamConfig } from "../../src/config.js";
 
 export class RefusalError extends Error {
@@ -64,17 +64,67 @@ export function checkOutsideGit(path: string, env: NodeJS.ProcessEnv, git: Git):
       `Refused: TEAM_CONFIG ${real} has more than one hard link; keep one copy outside any git working tree.`,
     );
   }
-  const run = git(dirname(real), env);
-  if (run.status === 128 && run.stderr === ROOT_REACHED) return real;
+  gitSaysOutside(`TEAM_CONFIG ${real}`, dirname(real), env, git);
+  return real;
+}
+
+/** Throws unless git, searching from `dir`, reached the root and found no repository. */
+function gitSaysOutside(what: string, dir: string, env: NodeJS.ProcessEnv, git: Git): void {
+  const run = git(dir, env);
+  if (run.status === 128 && run.stderr === ROOT_REACHED) return;
   if (run.status === 0) {
     throw new RefusalError(
-      `Refused: TEAM_CONFIG ${real} is inside a git working tree; keep it outside any (OD-39).`,
+      `Refused: ${what} is inside a git working tree; keep it outside any (OD-39).`,
     );
   }
   const why = run.error ?? `git exit ${run.status ?? "none"}: ${run.stderr.split("\n")[0]}`;
   throw new RefusalError(
-    `Refused: cannot tell whether TEAM_CONFIG ${real} is outside any git working tree (${why}).`,
+    `Refused: cannot tell whether ${what} is outside any git working tree (${why}).`,
   );
+}
+
+/**
+ * T-103: a staging directory or the output bundle, which may not exist yet,
+ * refused like TEAM_CONFIG when its nearest existing ancestor (real path,
+ * symlinks followed) is inside a git working tree or git cannot say. A
+ * dangling symlink on the way is refused: writing through it would land
+ * wherever it points. `name` is how the refusal names the path.
+ */
+export function checkPathOutsideGit(
+  name: string,
+  path: string,
+  env: NodeJS.ProcessEnv,
+  git: Git,
+): void {
+  const set = MOVED_SEARCH.filter((variable) => env[variable] !== undefined);
+  if (set.length > 0) {
+    throw new RefusalError(`Refused: ${set.join(" and ")} set; unset it and run again.`);
+  }
+  let at = resolve(path);
+  for (;;) {
+    let real: string;
+    try {
+      real = realpathSync(at);
+    } catch (err) {
+      const code = /^E[A-Z]+$/.exec(String((err as NodeJS.ErrnoException).code))?.[0];
+      const dangling = code === "ENOENT" && lstatSync(at, { throwIfNoEntry: false }) !== undefined;
+      const up = dirname(at);
+      if (code !== "ENOENT" || dangling || up === at) {
+        throw new RefusalError(
+          `Refused: cannot resolve ${name} ${path} at ${at}${dangling ? ": a dangling symlink" : code ? `: ${code}` : ""}.`,
+        );
+      }
+      at = up;
+      continue;
+    }
+    gitSaysOutside(
+      `${name} ${path}`,
+      statSync(real).isDirectory() ? real : dirname(real),
+      env,
+      git,
+    );
+    return;
+  }
 }
 
 /** The file validated with the server's schema, its toolsets within `allowed`. */
