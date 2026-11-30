@@ -28,7 +28,7 @@ only, so an install with either field empty starts (RFC
   the owner (2026-11-30), logged in `docs/improvements.md`.
 - `--export-dir` / `parseCliArgs` (the manifest passes no `args`).
 - The `${__dirname}` fallback (resolve a relative path): only if T-102
-  finds Desktop does not expand it, as its own row before T-098.
+  finds Desktop does not expand it, as its own row before T-103 and T-098.
 
 ## Spec sections to read
 - SPEC.md §10

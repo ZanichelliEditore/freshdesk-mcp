@@ -12,7 +12,8 @@ internal bundle from the released public bundle of that tag (RFC
 `2026-11-27-mcpb-bundle` decision 6).
 
 ## In scope
-- Download the tag's public bundle from the GitHub release; check its
+- Download the tag's public bundle from the GitHub release; before any
+  unpacking, check its
   SHA-256 against the release notes; refuse on mismatch.
 - After T-095's checks: unpack, add the file as `team-config.json`, set
   `FRESHDESK_MCP_CONFIG` to `${__dirname}/team-config.json`, remove the

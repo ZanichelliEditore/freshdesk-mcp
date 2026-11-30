@@ -387,7 +387,8 @@ with Anthropic and waiting.
   `sensitive` recheck, the `${__dirname}` check and the unsigned-bundle
   text, placed above in T-092, T-095 and T-097, run in the new owner row
   T-102, before the tag; a `${__dirname}` fallback becomes its own row
-  before T-098. The internal bundle splits into T-095 (refusals), T-103
+  before T-103 and T-098. T-102 also stops M4 when the key's storage
+  stays unresolved, stricter than decision 11. The internal bundle splits into T-095 (refusals), T-103
   (download and repack) and T-104 (the owner's build). Build guard: none
   (decision 5's note).
 

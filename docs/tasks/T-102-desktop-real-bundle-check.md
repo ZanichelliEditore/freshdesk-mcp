@@ -18,16 +18,21 @@ expands, and what an unsigned bundle shows.
 - Desktop and OS version; `process.versions.electron` present and the
   Node version (a start on the machine's own Node must not pass
   unnoticed); one `core` read answered.
-- Steps in this order: install with a dummy key; run the recheck;
-  then reconfigure with the real key; then the `core` read.
+- Steps in this order: install with dummy key A; run the recheck;
+  reconfigure with dummy key B; run the recheck again (the key-rotation
+  path); then reconfigure with the real key; then the `core` read.
 - `sensitive` recheck (T-091 "Open doubts"): the dummy key typed in the
   form only, never in the manifest; no `--exclude`; counts over
   Desktop's support and log folders, the installed `manifest.json`
-  included, for the ASCII form, the UTF-16LE form (`grep -c -a -P` with
-  the bytes interleaved with `\x00`) and the base64 form; and positive
-  evidence of where the key is kept (e.g. a keychain entry listed by
-  service name). Zero counts with no storage found is "unresolved", not
-  yes.
+  included, for the ASCII form, the UTF-16LE form and the base64 form at
+  all three offsets (base64 of `key`, `x`+`key`, `xx`+`key`, edge
+  characters trimmed), with a tool that runs on macOS (BSD `grep` has no
+  `-P`: `LC_ALL=C grep -c -a -F` on literal bytes, or `perl`), and
+  inside compressed files (`zgrep`) or those files listed as not
+  checked; and positive evidence of where the key is kept (e.g. a
+  keychain entry listed by service name). Every count comes from a
+  command that exited 0 or 1; an error, a file not checked, or zero
+  counts with no storage found is "unresolved", not yes.
 - Counts recorded per folder as `~/Library/...`, never raw `grep`
   output (it prints home paths: AGENTS.md rule 2).
 - `${__dirname}`: a local variant (scratchpad, nothing tracked) whose
@@ -41,7 +46,8 @@ expands, and what an unsigned bundle shows.
 ## Out of scope
 - Any tracked change except this task file's results and SPEC.md
   §10's key line.
-- Fixing a `${__dirname}` failure: a new row before T-098 (resolve a
+- Fixing a `${__dirname}` failure: a new row before T-103 and T-098,
+  which T-103 then depends on (resolve a
   relative `FRESHDESK_MCP_CONFIG` against the entry point).
 
 ## Stop rule
@@ -60,12 +66,15 @@ If the key is found in clear, or its storage stays unresolved, M4 stops: the own
 
 ## Acceptance
 "Done" holds dated yes/no lines, in the step order above: Desktop and OS
-version; Electron present and Node version; the dummy key's ASCII,
-UTF-16LE and base64 counts per folder (as `~/Library/...`, no exclusion)
-and where the key is kept (found, or "unresolved", which gates T-097 and
-T-099 like "in clear"); one `core` read answered with the real key;
-`${__dirname}` expanded (yes/no); unsigned-bundle warning text; no
-account value tracked; `make quality` green.
+version; Electron present and Node version; for dummy key A at install
+and dummy key B at reconfigure, the ASCII, UTF-16LE and three-offset
+base64 counts per folder (as `~/Library/...`, no exclusion, compressed
+files searched or listed), each from a command that exited 0 or 1; where
+the key is kept (found, or "unresolved", which gates T-097 and T-099
+like "in clear"); SPEC.md §10's key line updated to what was found; one
+`core` read answered with the real key; `${__dirname}` expanded
+(yes/no); unsigned-bundle warning text; no account value tracked;
+`make quality` green.
 
 ---
 *Filled at `/handoff`:*
