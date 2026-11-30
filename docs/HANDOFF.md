@@ -5,7 +5,11 @@
 "none".*
 
 - **Written:** `2026-11-30T09:43:10+01:00`
-- **Describes commit:** filled at the stamp.
+- **Describes commit:** `587cee7` (decompose M4 amendment: handoff),
+  pushed to `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46384219033
+  (workflow `quality`, ran on `587cee7`: `quality (22.19)`,
+  `quality (24)`, `checks` all success).
 
 - **Current task:** `/decompose M4` amendment, a plan session (no row),
   done 2026-11-30, approved by the owner. T-092 to T-099 sized `todo
