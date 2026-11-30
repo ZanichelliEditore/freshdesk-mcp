@@ -5,8 +5,10 @@
 "none".*
 
 - **Written:** `2026-11-30T16:14:52+01:00`
-- **Describes commit:** `<hash>`, pushed to
-  `ZanichelliEditore/freshdesk-mcp`. **CI:** `<pending>`.
+- **Describes commit:** `891f6e8` (T-099 handoff), pushed to
+  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46448253257
+  (workflow `quality`, success).
 
 - **Current task:** T-099 (M4 acceptance: operator install), parked by
   the owner, `proposed (2026-11-30)`: not needed now, to be taken when an
