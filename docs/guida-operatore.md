@@ -96,17 +96,26 @@ Claude Desktop; altre cartelle del computer non sono state controllate.
 
 Il dominio, invece, è conservato in chiaro.
 
-## 6. La regola sugli invii: mai «Consenti sempre»
+## 6. La regola su invii e modifiche: mai «Consenti sempre»
 
 Quando Claude vuole usare uno strumento, Claude Desktop può chiederti il
 permesso. Per gli strumenti che inviano qualcosa a un cliente o fuori da
-Freshdesk, `reply_to_ticket`, `forward_ticket` e `add_public_note`, non
-scegliere mai «Consenti sempre» ("Always allow" nella versione inglese;
-il nome esatto del pulsante dipende dalla lingua e dalla versione di
-Claude Desktop): concedi il permesso una volta sola, ogni volta, dopo
-aver letto che cosa sta per partire.
+Freshdesk, `reply_to_ticket`, `forward_ticket` e `add_public_note`, e per
+quelli che modificano i ticket, `update_ticket`, `add_note`,
+`categorize_tickets` e `hand_off_draft`, non scegliere mai «Consenti
+sempre» ("Always allow" nella versione inglese; il nome esatto del
+pulsante dipende dalla lingua e dalla versione di Claude Desktop):
+concedi il permesso una volta sola, ogni volta, dopo aver letto che cosa
+sta per succedere.
 
-Perché: una mail inviata non si può ritirare. Questi strumenti lavorano
+Perché le modifiche: se uno strumento di modifica è sempre consentito,
+Claude può cambiare ticket senza che nessuno guardi, anche spinto dal
+testo di un ticket; e una modifica può far partire mail di Freshdesk
+(per esempio, chiudere un ticket può scrivere al richiedente; una nota
+può avvisare dei colleghi). La richiesta di permesso è il momento in cui
+controlli ticket e valori.
+
+Perché gli invii: una mail inviata non si può ritirare. Questi strumenti lavorano
 in due passaggi: prima mostrano il ticket, il testo esatto e i
 destinatari, senza inviare nulla; solo dopo la tua approvazione Claude
 li richiama per inviare. Prima di approvare controlla:
@@ -164,7 +173,7 @@ se non è condivisa. Gli strumenti lo indicano.
 
 Cambiano i ticket in Freshdesk, senza inviare risposte al cliente. Le
 automazioni di Freshdesk possono reagire a queste modifiche come a quelle
-di un agente.
+di un agente. Vale la regola della sezione 6.
 
 | Strumento | Che cosa fa |
 | --- | --- |

@@ -339,7 +339,7 @@ The **real** human gate is the client's tool-approval prompt (Claude
 Code/Desktop ask before tools not pre-approved; `destructiveHint` makes
 that visible). Confirm-by-argument is a second layer against a model
 acting on injected ticket text. Docs tell users never to "always allow"
-the `send` tools.
+the `send` and `write` tools (`write` added by the owner, 2026-11-30, T-097).
 
 Deliberately not adopted from customer-square: guard/pin checks and a
 governed write-gate file. Adopted instead (owner, 2026-11-25, RFC
@@ -418,7 +418,8 @@ Two levels:
   CHANGELOG.
 - Docs: README (English, for technical users and a possible public
   release); operator guide in Italian (install `.mcpb`, get the API key,
-  what each tool does, never "always allow" sends).
+  what each tool does, never "always allow" a `send` or `write` tool;
+  `write` by the owner, 2026-11-30, T-097).
 
 ## 12. Decisions taken and left open
 

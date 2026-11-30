@@ -1,6 +1,6 @@
 // The Italian operator guide (T-097; SPEC §11; RFC 2026-11-27-mcpb-bundle
 // decisions 4, 8, 9 and 11): it names every tool a server with all three
-// toolsets registers, carries the never-"Consenti sempre" rule for `send`,
+// toolsets registers, carries the never-"Consenti sempre" rule for `send` and `write` (owner, 2026-11-30),
 // quotes the unsigned-bundle warning as T-102 recorded it, and names no
 // account value (domain, address, field, place).
 
@@ -41,21 +41,23 @@ async function registeredTools(): Promise<string[]> {
 }
 
 const SEND_TOOLS = ["reply_to_ticket", "forward_ticket", "add_public_note"];
+const WRITE_TOOLS = ["update_ticket", "add_note", "categorize_tickets", "hand_off_draft"];
+const RULE_TOOLS = [...SEND_TOOLS, ...WRITE_TOOLS];
 
 describe("docs/guida-operatore.md (T-097)", () => {
   it("names, in code, every tool of core, write and send", async () => {
     const names = await registeredTools();
-    expect(names).toEqual(expect.arrayContaining([...SEND_TOOLS, "update_ticket", "get_ticket"]));
+    expect(names).toEqual(expect.arrayContaining([...RULE_TOOLS, "get_ticket"]));
     const missing = names.filter((name) => !guide.includes(`\`${name}\``));
     expect(missing).toEqual([]);
   });
 
-  it("says never «Consenti sempre», in a paragraph that names every send tool", () => {
+  it("says never «Consenti sempre», in a paragraph that names every send and write tool", () => {
     const rule = guide
       .split(/\n\s*\n/)
       .filter((paragraph) => /\bmai\b[^.]*Consenti sempre/i.test(flat(paragraph)));
     expect(rule.length).toBeGreaterThan(0);
-    expect(rule.some((paragraph) => SEND_TOOLS.every((tool) => paragraph.includes(tool)))).toBe(
+    expect(rule.some((paragraph) => RULE_TOOLS.every((tool) => paragraph.includes(tool)))).toBe(
       true,
     );
   });
