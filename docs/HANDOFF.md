@@ -5,8 +5,13 @@
 "none".*
 
 - **Written:** `2026-11-30T10:10:14+01:00`
-- **Describes commit:** `<hash>` (filled at stamp).
-  **CI:** `<run>`.
+- **Describes commit:** `54f3696` (T-093: handoff, overview names the
+  placeholders), pushed to `ZanichelliEditore/freshdesk-mcp`, after code
+  commit `eba0f0c`. **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46388244176
+  (workflow `quality`, success); `eba0f0c` green too,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46388140784.
+  `gh run list --commit` needs the full SHA: a short one lists nothing.
 
 - **Current task:** T-093 (unset `user_config` reaches the server as
   unset), done (2026-11-30). Started from `8d8dbd8`. Code `eba0f0c`;
