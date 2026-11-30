@@ -38,7 +38,7 @@
     `fwd_emails` before T-098 (T-100); send RFC's stale A-lines (T-087,
     T-100); public note to ticket CCs (T-087).
 
-- **Dead ends:** none.
+- **Dead ends:** `347537e` quoted the skip token in its message body, so GitHub ran no CI for it; the fix commit after it carries no token and is the commit described (journal 2026-11-30).
 
 - **Known red:** none.
 
