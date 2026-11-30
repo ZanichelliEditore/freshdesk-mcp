@@ -5,8 +5,10 @@
 "none".*
 
 - **Written:** `2026-11-30T10:53:55+01:00`
-- **Describes commit:** `<hash>` (T-092 handoff). **CI:** `<filled by
-  the stamp commit>`.
+- **Describes commit:** `e49ebd5` (T-092 handoff), pushed to
+  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46395000598
+  (workflow `quality`, success, `npm audit --audit-level=high` included).
 
 - **Current task:** T-092 (`manifest.json`, mcpb pin, `make mcpb`), done
   (2026-11-30). Started from `cb62abd`. Code `4a63323`, `9247f26`,
