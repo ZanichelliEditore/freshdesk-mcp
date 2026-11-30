@@ -2,7 +2,7 @@
 
 - **Type:** build
 - **Phase:** M4
-- **Status:** doing (2026-11-30)
+- **Status:** done (2026-11-30)
 - **Depends on:** T-106, T-101
 - **Created:** 2026-11-30
 
@@ -54,13 +54,42 @@ version (`docs/journal.md`): wait for it before that check.
 *Filled at `/handoff`:*
 
 ## Done
+- `f2088dc`: 1.1.0 in `package.json`, `package-lock.json` (`version`
+  and `packages[""].version`), `manifest.json`, `src/version.ts` and
+  `test/server.test.ts` (the `--version` case), the same set as
+  `cf0d4b4`. CHANGELOG `Unreleased` became `1.1.0 (2026-11-30)`: an
+  Added entry for `created` (T-106), T-101's Changed entry kept.
+- `python3 tools/checks/release_version.py v1.1.0`: "tag v1.1.0 matches
+  package.json version 1.1.0". `test/manifest.test.ts`,
+  `test/server.test.ts` and `test/package.test.ts`: 74 passed.
+- `make quality` exit 0 on `f2088dc`: "Test Files 62 passed (62)",
+  "Tests 4965 passed (4965)"; `tools/checks` "Ran 159 tests", OK;
+  gitleaks Passed. CI `quality` green on `f2088dc`:
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46471648019.
+- Owner pushed `v1.1.0` on `f2088dc`. Release run green (quality x2,
+  gitleaks, build, pack, publish, attach; dry-run skipped):
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46471995652.
+  GitHub release `v1.1.0` carries `freshdesk-mcp.mcpb`, notes
+  "freshdesk-mcp.mcpb SHA-256: 64397005...b7455a".
+- Not observed in session: `npm view @zanichelli/freshdesk-mcp@1.1.0`
+  still answered E404 right after the `publish` job (registry lag, journal
+  2026-11-30, T-098). The owner closed the task without the wait
+  (2026-11-30) and checks the npm version, its provenance and
+  `npx @zanichelli/freshdesk-mcp@1.1.0 --version` from an empty
+  directory.
 
 ## Dead ends
 none
 
 ## Open doubts
-none
+- Three acceptance lines not shown in session: npm 1.1.0 published,
+  with provenance, and the `npx --version` check (owner checks them;
+  task closed on the owner's word, 2026-11-30).
+- The downloaded `.mcpb`'s SHA-256 was not recomputed against the notes
+  (T-098 did; T-107's acceptance does not require it; T-108 does).
 
 ## Context pressure
+low
 
 ## Next action
+none (done).
