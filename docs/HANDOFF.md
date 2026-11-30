@@ -5,8 +5,10 @@
 "none".*
 
 - **Written:** `2026-11-30T17:52:42+01:00`
-- **Describes commit:** `<hash>` (T-101 handoff). **CI:** `<filled in the
-  stamp commit>`.
+- **Describes commit:** `aa17daf` (T-101 handoff), pushed to
+  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46467132351
+  (workflow `quality`, success).
 
 - **Current task:** T-101, `done (2026-11-30)`. Started from `aa21a82`.
   Commits `71a6e1e` (RFC amendment, SPEC, T-100 pointers), `ca9dc60`
