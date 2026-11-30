@@ -2,7 +2,7 @@
 
 - **Type:** spike
 - **Phase:** M4
-- **Status:** todo
+- **Status:** done (2026-11-30)
 - **Depends on:** T-098, T-103, T-096
 - **Created:** 2026-11-30
 
@@ -36,7 +36,24 @@ by slug); no account value tracked; `make quality` green.
 *Filled at `/handoff`:*
 
 ## Done
-Commits and tests, not narration.
+- 2026-11-30: the owner built the bundle (15:40) before the session, with
+  `make mcpb-internal TAG=v1.0.0` and the team config of slug
+  `maintainer-app-support`; its release SHA-256 check passed (owner,
+  2026-11-30: the run was not shown to the session). Checked by the
+  session, read-only:
+  - release SHA-256: the v1.0.0 asset `freshdesk-mcp.mcpb` re-downloaded,
+    `d2459992...ca3a9`, equal to the release notes: yes;
+  - derived from it: the internal bundle's 1037 public entries equal by CRC,
+    `manifest.json` rewritten (`FRESHDESK_MCP_CONFIG` =
+    `${__dirname}/team-config.json`), `team-config.json` added, nothing
+    else: yes;
+  - baked config byte-equal to `maintainer-app-support` (and to
+    `maintainer-documents-backup`): yes;
+  - written outside any git tree: yes;
+  - its SHA-256 recorded internally, slug `internal-bundle-v1.0.0` in the
+    gitignored `docs/private/account-facts.md`, not in the repo: yes;
+  - no account value tracked: yes (this file and `PLAN.md` only, slugs);
+  - `make quality` green: see the handoff's checkpoint.
 
 ## Dead ends
 none
@@ -45,8 +62,7 @@ none
 none
 
 ## Context pressure
-low | ok | tight | overflowed — and, if tight or overflowed, how it should
-have been split.
+low
 
 ## Next action
 Only if the status is still `doing`: the exact first step for the next
