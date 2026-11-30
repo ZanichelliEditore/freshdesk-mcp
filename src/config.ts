@@ -228,18 +228,30 @@ function loadTeamConfig(path: string | undefined): TeamConfig {
 }
 
 /**
+ * An optional setting as set, or undefined when it is empty or exactly the
+ * placeholder Claude Desktop passes for an unset `.mcpb` `user_config` field
+ * (T-091). Only the variable's own field name matches, and only the whole
+ * value: any other `${…}` stays a value and fails where a wrong one does
+ * (RFC 2026-11-27-mcpb-bundle decision 1, T-093).
+ */
+function optional(value: string | undefined, field: string): string | undefined {
+  return value === "" || value === `\${user_config.${field}}` ? undefined : value;
+}
+
+/**
  * Load and validate the configuration. `args` is what `parseCliArgs` gave:
  * its `exportDir`, when present, wins over FRESHDESK_EXPORT_DIR. Throws
  * `ConfigError`.
  */
 export function loadConfig(env: NodeJS.ProcessEnv, args: Pick<CliArgs, "exportDir"> = {}): Config {
-  // An MCP client may pass an unset optional setting as an empty string.
+  // An MCP client may pass an unset optional setting as an empty string, and
+  // Claude Desktop as its `user_config` placeholder (see `optional`).
   const parsed = envSchema.safeParse({
     FRESHDESK_DOMAIN: env.FRESHDESK_DOMAIN,
     FRESHDESK_API_KEY: env.FRESHDESK_API_KEY,
-    FRESHDESK_MCP_CONFIG: env.FRESHDESK_MCP_CONFIG || undefined,
+    FRESHDESK_MCP_CONFIG: optional(env.FRESHDESK_MCP_CONFIG, "team_config"),
     FRESHDESK_HOST_OVERRIDE: env.FRESHDESK_HOST_OVERRIDE || undefined,
-    FRESHDESK_EXPORT_DIR: env.FRESHDESK_EXPORT_DIR || undefined,
+    FRESHDESK_EXPORT_DIR: optional(env.FRESHDESK_EXPORT_DIR, "export_dir"),
   });
   if (!parsed.success) {
     throw new ConfigError(

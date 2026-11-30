@@ -77,6 +77,58 @@ describe("personal settings (env)", () => {
   });
 });
 
+// Claude Desktop passes an unset optional `user_config` field as the literal
+// `${user_config.<name>}` (T-091). Only each optional variable's own
+// placeholder, exactly, means unset (T-093, RFC 2026-11-27-mcpb-bundle
+// decision 1); anything else stays a value and fails where it does today.
+describe("an unset .mcpb user_config placeholder (T-093)", () => {
+  const TEAM = "${user_config.team_config}";
+  const EXPORT = "${user_config.export_dir}";
+
+  it("FRESHDESK_MCP_CONFIG holding exactly its own placeholder loads the defaults", () => {
+    expect(loadConfig({ ...baseEnv, FRESHDESK_MCP_CONFIG: TEAM }).team).toEqual(
+      loadConfig(baseEnv).team,
+    );
+  });
+
+  it("FRESHDESK_EXPORT_DIR holding exactly its own placeholder is unset", () => {
+    expect(loadConfig({ ...baseEnv, FRESHDESK_EXPORT_DIR: EXPORT })).not.toHaveProperty(
+      "exportDir",
+    );
+  });
+
+  it.each([
+    ["the other variable's placeholder", EXPORT],
+    ["an unexpanded ${__dirname}", "${__dirname}/team-config.json"],
+    ["text before", ` ${TEAM}`],
+    ["text after", `${TEAM}/team-config.json`],
+    ["another field's name", "${user_config.team_file}"],
+  ])("FRESHDESK_MCP_CONFIG with %s stays a path: ENOENT", (_, value) => {
+    const err = errorOf(() => loadConfig({ ...baseEnv, FRESHDESK_MCP_CONFIG: value }));
+    expect(err.message).toContain(value);
+    expect(err.message).toContain("ENOENT");
+  });
+
+  it.each([
+    ["the other variable's placeholder", TEAM],
+    ["text before", `/srv/${EXPORT}`],
+    ["text after", `${EXPORT} `],
+  ])("FRESHDESK_EXPORT_DIR with %s stays the directory as set", (_, value) => {
+    expect(loadConfig({ ...baseEnv, FRESHDESK_EXPORT_DIR: value }).exportDir).toBe(value);
+  });
+
+  it("--export-dir holding the placeholder is not touched (the manifest passes no args)", () => {
+    expect(loadConfig(baseEnv, parseCliArgs([`--export-dir=${EXPORT}`])).exportDir).toBe(EXPORT);
+  });
+
+  it.each([
+    ["FRESHDESK_DOMAIN", "domain", "${user_config.domain}"],
+    ["FRESHDESK_API_KEY", "apiKey", "${user_config.api_key}"],
+  ] as const)("a placeholder in %s stays the value, never unset", (name, key, value) => {
+    expect(loadConfig({ ...baseEnv, [name]: value })[key]).toBe(value);
+  });
+});
+
 describe("custom-domain override: one exact hostname", () => {
   it.each(["support.example.com", "help.support.example.co.uk", "xn--bcher-kva.example"])(
     "accepts %s",
