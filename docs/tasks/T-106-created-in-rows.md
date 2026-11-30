@@ -2,7 +2,7 @@
 
 - **Type:** build
 - **Phase:** M4 (raised at `/handoff` T-098; not part of M4's Done-when)
-- **Status:** doing (2026-11-30)
+- **Status:** done (2026-11-30)
 - **Depends on:** none
 - **Created:** 2026-11-30
 
@@ -80,18 +80,31 @@ from a view today. A view without it gives `created: null`, not an error.
 *Filled at `/handoff`:*
 
 ## Done
-Commits and tests, not narration.
+- `bef1a60`: `created` in `ticketRow` and `ticketDetail` (`src/tools/rows.ts`);
+  tests `test/tools/rows.test.ts::ticketRow > gives id, status and priority
+  names, category labels, agent, group and an ISO date with zone`,
+  `::ticketRow > gives created null for %s`, `::ticketDetail > gives every
+  field by label, customer text wrapped and names plain`,
+  `::ticketDetail > gives created null for %s`;
+  `test/tools/core/get-ticket.test.ts::adds the requester's recent tickets
+  as compact rows, this ticket left out`; the five tools' description
+  tests (`triage_queue`'s counts `created` once). With `src` stashed, 12
+  of these fail. SPEC §8.4, overview, catalogue `:28` and `:30` amended.
+  The owner's go at `/pickup` (2026-11-30) confirmed the three defaults.
+- `make quality` exit 0: Vitest 4965 passed (62 files), `tools/checks`
+  159 OK, gitleaks Passed.
 
 ## Dead ends
 none
 
 ## Open doubts
-none
+- The ticket view (`GET /tickets/{id}`) carrying `created_at` is still
+  assumed from Freshdesk's documentation, not measured; without it
+  `get_ticket` shows `created: null` (fails safe). A `make smoke` run
+  would settle it.
 
 ## Context pressure
-low | ok | tight | overflowed — and, if tight or overflowed, how it should
-have been split.
+low
 
 ## Next action
-Only if the status is still `doing`: the exact first step for the next
-session.
+none (done).
