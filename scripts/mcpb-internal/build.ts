@@ -110,10 +110,11 @@ export async function buildInternal(
     writeFileSync(staged, readFileSync(source));
     checkSchemaAndToolsets(staged, deps.allowed);
 
-    if (!(await packExtension({ extensionPath: dir, outputPath: out, silent: true }))) {
-      throw new RefusalError("Refused: mcpb could not pack the internal bundle.");
-    }
     try {
+      // Inside the try: a pack that wrote part of OUT and then failed leaves no OUT.
+      if (!(await packExtension({ extensionPath: dir, outputPath: out, silent: true }))) {
+        throw new RefusalError("Refused: mcpb could not pack the internal bundle.");
+      }
       chmodSync(out, 0o600); // it holds the team config
       const written = readFileSync(out);
       const packed = checkedEntryNames(written).sort();

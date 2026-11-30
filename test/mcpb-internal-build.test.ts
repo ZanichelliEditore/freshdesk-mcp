@@ -42,6 +42,12 @@ vi.mock("../scripts/mcpb-internal/guards.js", async (original) => {
   return { ...actual, checkSchemaAndToolsets: vi.fn(actual.checkSchemaAndToolsets) };
 });
 
+// mcpb's real pack, recorded, so one test can make it fail after writing.
+vi.mock("@anthropic-ai/mcpb", async (original) => {
+  const actual = await original<typeof import("@anthropic-ai/mcpb")>();
+  return { ...actual, packExtension: vi.fn(actual.packExtension) };
+});
+
 const ROOT = join(import.meta.dirname, "..");
 const root = mkdtempSync(join(tmpdir(), "freshdesk-mcp-mcpb-build-"));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -320,6 +326,15 @@ describe("the bundle's zip entries", () => {
     ]);
     const { message } = await refused({}, { release: release(withMap) });
     expect(message).toMatch(/not the public ones plus the team config/);
+  });
+
+  it("leaves no OUT when mcpb's pack writes part of it and then fails", async () => {
+    vi.mocked(packExtension).mockImplementationOnce(async ({ outputPath }) => {
+      writeFileSync(outputPath ?? "", "partial bundle with the team config");
+      return false;
+    });
+    const { message } = await refused();
+    expect(message).toMatch(/mcpb could not pack the internal bundle/);
   });
 
   it("refuses bytes that are no zip", async () => {
