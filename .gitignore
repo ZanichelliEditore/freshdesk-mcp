@@ -4,6 +4,8 @@
 *.log
 node_modules/
 dist/
+# the .mcpb staging directory and bundle (make mcpb)
+build/
 .next/
 *.tsbuildinfo
 __pycache__/

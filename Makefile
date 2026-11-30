@@ -4,7 +4,7 @@ ifneq ($(filter 0 1 2 3,$(firstword $(subst ., ,$(MAKE_VERSION)))),)
 $(error GNU Make 4 or later is required, this is $(MAKE_VERSION). On macOS: brew install make, then put its gnubin directory first in PATH, e.g. export PATH="$$(brew --prefix make)/libexec/gnubin:$$PATH", or run gmake instead of make)
 endif
 
-.PHONY: help install bootstrap lint format format-check typecheck test build quality rfc-sync improvement smoke smoke-probes smoke-date-probes smoke-core smoke-order-probe smoke-write smoke-send account-patterns-range
+.PHONY: help install bootstrap lint format format-check typecheck test build quality rfc-sync improvement smoke smoke-probes smoke-date-probes smoke-core smoke-order-probe smoke-write smoke-send account-patterns-range mcpb
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z0-9_.-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /  /'
@@ -38,6 +38,23 @@ build: ## compile src/ to dist/ (tsconfig.build.json)
 	npm run build
 
 quality: lint format-check typecheck test build ## full local gate
+
+# The public .mcpb (T-092, RFC 2026-11-27-mcpb-bundle decision 2): staged from
+# manifest.json, src/ compiled fresh and an `npm ci --omit=dev` tree, packed by
+# the locked mcpb, then its listing checked. dist/package.json makes the
+# compiled files ES modules without relying on Node's syntax detection.
+MCPB_STAGE := build/mcpb
+MCPB_OUT := build/freshdesk-mcp.mcpb
+mcpb: ## build the public .mcpb into build/ from manifest.json, dist/ and production node_modules
+	rm -rf $(MCPB_STAGE) $(MCPB_OUT)
+	mkdir -p $(MCPB_STAGE)
+	npx tsc -p tsconfig.build.json --outDir $(MCPB_STAGE)/dist
+	printf '{"type":"module"}\n' > $(MCPB_STAGE)/dist/package.json
+	cp manifest.json package.json package-lock.json $(MCPB_STAGE)/
+	cd $(MCPB_STAGE) && npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+	rm $(MCPB_STAGE)/package.json $(MCPB_STAGE)/package-lock.json
+	npx mcpb pack $(MCPB_STAGE) $(MCPB_OUT)
+	python3 tools/checks/mcpb_listing.py $(MCPB_OUT) package-lock.json
 
 # Compiled out of the tree (tsconfig.smoke.json), then run. Never in `quality` or CI.
 # Node stops looking for package.json at node_modules/, so the out dir gets its
