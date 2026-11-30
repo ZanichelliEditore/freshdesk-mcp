@@ -70,14 +70,19 @@ describe("docs/guida-operatore.md (T-097)", () => {
   });
 
   /**
-   * Kinds of account value the guide must not name (RFC decision 9). Named
-   * accounts and places are the `account-patterns` hook's, at commit.
+   * Kinds of account value the guide must not name (RFC decision 9), by
+   * shape. A field's meaning has no shape a pattern can catch; named
+   * accounts are also the `account-patterns` hook's, at commit (local only).
    */
   const FORBIDDEN: [string, RegExp][] = [
     ["a Freshdesk domain", /\b[a-z0-9-]+\.freshdesk\.com\b/i],
-    ["an email address", /[\w.+-]+@[\w-]+\.[a-z]{2,}/i],
+    ["an email address or allow-list domain", /@[\w-]+\.[a-z]{2,}/i],
     ["a custom field's API name", /\bcf_[a-z0-9_]+/i],
-    ["a path on a machine", /(\/Users\/|\/home\/|~\/|[A-Z]:\\)/],
+    [
+      "a path on a machine",
+      /(\/Users\/|\/home\/|\/private\/|\/var\/|~\/|\$HOME|%USERPROFILE%|[A-Z]:[\\/]|\\\\)/,
+    ],
+    ["a link", /https?:\/\/[^\s`]/i],
   ];
 
   it.each(FORBIDDEN)("names no %s", (_kind, pattern) => {
@@ -86,12 +91,16 @@ describe("docs/guida-operatore.md (T-097)", () => {
 
   it("the account-value patterns catch what they are meant to", () => {
     const samples = [
-      "acme.freshdesk.com",
-      "someone@example.com",
-      "cf_sample_field",
-      "/Users/me/team.json",
+      ["acme.freshdesk.com"],
+      ["someone@example.com", "@example.com"],
+      ["cf_sample_field"],
+      ["/Users/me/team.json", "\\\\server\\share", "C:/team.json", "$HOME/team.json"],
+      ["https://intranet.example.com/page"],
     ];
-    FORBIDDEN.forEach(([, pattern], index) => expect(samples[index]).toMatch(pattern));
+    FORBIDDEN.forEach(([, pattern], index) => {
+      for (const sample of samples[index]!) expect(sample).toMatch(pattern);
+    });
     expect("<nome>.freshdesk.com").not.toMatch(FORBIDDEN[0]![1]);
+    expect("senza `https://` e").not.toMatch(FORBIDDEN[4]![1]);
   });
 });

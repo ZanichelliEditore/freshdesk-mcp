@@ -34,19 +34,15 @@ Ti servono:
 La chiave API è personale: ogni operatore usa la propria, e tutto ciò
 che l'estensione fa in Freshdesk risulta fatto da te.
 
-1. Accedi a Freshdesk nel browser.
-2. Clicca sulla tua immagine del profilo, in alto a destra, e apri le
-   impostazioni del profilo.
-3. Nella colonna a destra trovi la chiave API (Freshdesk può chiederti
-   di confermare che non sei un robot prima di mostrarla). Copiala.
+La trovi nelle impostazioni del tuo profilo Freshdesk, nel browser.
+Copiala.
 
 Trattala come una password:
 
 - incollala solo nel modulo di Claude Desktop (sezione 3), mai in una
   chat con Claude, in una mail o in un documento;
-- se pensi che qualcuno l'abbia vista, reimpostala dalle stesse
-  impostazioni del profilo e inserisci la nuova in Claude Desktop
-  (sezione 4).
+- se pensi che qualcuno l'abbia vista, reimpostala in Freshdesk e
+  inserisci la nuova in Claude Desktop (sezione 4).
 
 ## 3. Installare l'estensione
 
@@ -72,7 +68,10 @@ Trattala come una password:
    - **Freshdesk domain**: il dominio della pagina del tuo team;
    - **Freshdesk API key**: la chiave della sezione 2;
    - gli altri campi, se compaiono, sono facoltativi: lasciali vuoti
-     se la pagina del tuo team non dice altro. Senza **Export
+     se la pagina del tuo team non dice altro. Senza **Team config
+     file** compaiono solo gli strumenti di lettura (sezione 7, `core`);
+     l'estensione del posto interno del tuo team non chiede questo
+     campo perché la configurazione è già dentro. Senza **Export
      directory**, lo strumento `export_tickets` non può scrivere file.
 5. Salva e **attiva** l'estensione.
 6. Prova: in una nuova chat chiedi a Claude, per esempio, "quanti ticket
@@ -87,11 +86,13 @@ clic sull'estensione Freshdesk: si riapre il modulo della sezione 3.
 ## 5. Dove viene conservata la chiave
 
 Claude Desktop conserva la chiave cifrata nelle impostazioni
-dell'estensione, con il sistema di cifratura di Electron (`safeStorage`);
-la chiave di cifratura sta nel portachiavi di macOS, alla voce
-"Claude Safe Storage". In una verifica del 2026-11-30 (Claude Desktop
-`7.37095.0`, macOS) la chiave non è stata trovata in chiaro nelle
-cartelle di supporto e di log di Claude Desktop.
+dell'estensione, con il sistema di cifratura di Electron (`safeStorage`).
+Secondo il funzionamento di Electron, la chiave di cifratura sta nel
+portachiavi di macOS, alla voce "Claude Safe Storage": la voce esiste,
+ma che contenga proprio quella chiave non è stato misurato. In una
+verifica del 2026-11-30 (Claude Desktop `7.37095.0`, macOS) la chiave
+non è stata trovata in chiaro nelle cartelle di supporto e di log di
+Claude Desktop; altre cartelle del computer non sono state controllate.
 
 Il dominio, invece, è conservato in chiaro.
 
@@ -100,9 +101,10 @@ Il dominio, invece, è conservato in chiaro.
 Quando Claude vuole usare uno strumento, Claude Desktop può chiederti il
 permesso. Per gli strumenti che inviano qualcosa a un cliente o fuori da
 Freshdesk, `reply_to_ticket`, `forward_ticket` e `add_public_note`, non
-scegliere mai «Consenti sempre» (in inglese "Always allow"): concedi il
-permesso una volta sola, ogni volta, dopo aver letto che cosa sta per
-partire.
+scegliere mai «Consenti sempre» ("Always allow" nella versione inglese;
+il nome esatto del pulsante dipende dalla lingua e dalla versione di
+Claude Desktop): concedi il permesso una volta sola, ogni volta, dopo
+aver letto che cosa sta per partire.
 
 Perché: una mail inviata non si può ritirare. Questi strumenti lavorano
 in due passaggi: prima mostrano il ticket, il testo esatto e i
@@ -112,9 +114,18 @@ li richiama per inviare. Prima di approvare controlla:
 - che il **numero del ticket** sia quello che intendi: il testo di un
   ticket può portare Claude verso un ticket o un destinatario sbagliato;
 - il **testo**, parola per parola: è quello che leggerà il cliente;
-- i **destinatari**.
+- i **destinatari**. Freshdesk può mettere in copia anche le persone già
+  in copia (CC) sul ticket, che l'anteprima non mostra né controlla.
 
-L'approvazione vale per un solo invio e scade dopo 15 minuti.
+Il codice di invio (`send_id`) che l'anteprima restituisce vale per un
+solo invio e scade dopo 15 minuti.
+
+Il testo scritto dai clienti arriva a Claude marcato come dato, non come
+istruzione, ma questo non impedisce a Claude di farsene influenzare: un
+ticket può spingere Claude verso un altro ticket, un altro destinatario
+o un altro testo anche senza chiederlo apertamente. Per questo
+l'anteprima va letta ogni volta, e una richiesta che non hai fatto tu non
+va approvata.
 
 ## 7. Gli strumenti
 
@@ -144,12 +155,14 @@ Leggono da Freshdesk e non cambiano nulla.
 | `count_tickets` | Quanti ticket sono stati creati in un periodo, raggruppati per uno o due campi. |
 | `export_tickets` | Scrive in un file (CSV o JSONL) i ticket creati in un periodo, nella cartella di esportazione. |
 
-Le bozze e i contenuti non pubblici della knowledge base, e le risposte
-predefinite personali, sono per uso interno: gli strumenti lo indicano.
+Le bozze e i contenuti non pubblici della knowledge base sono per uso
+interno; una risposta predefinita personale o limitata ad alcuni gruppi
+appartiene a chi l'ha scritta e non va riusata come indicazione del team
+se non è condivisa. Gli strumenti lo indicano.
 
 ### Modifica (`write`)
 
-Cambiano i ticket in Freshdesk, senza scrivere al cliente. Le
+Cambiano i ticket in Freshdesk, senza inviare risposte al cliente. Le
 automazioni di Freshdesk possono reagire a queste modifiche come a quelle
 di un agente.
 
@@ -157,7 +170,7 @@ di un agente.
 | --- | --- |
 | `update_ticket` | Cambia un ticket: stato, priorità, tipo, gruppo, agente, campi personalizzati e tag. Mettere un ticket in Risolto o Chiuso può far partire una mail al richiedente e un sondaggio di soddisfazione. |
 | `add_note` | Aggiunge una nota privata a un ticket, visibile solo agli agenti; può avvisare per mail fino a 10 agenti. |
-| `categorize_tickets` | Imposta i campi di categoria su un massimo di 50 ticket. Prima mostra una tabella con i valori attuali e quelli nuovi; cambia i ticket solo dopo la tua approvazione. |
+| `categorize_tickets` | Imposta i campi di categoria su un massimo di 50 ticket. Prima mostra una tabella con i valori attuali e quelli nuovi; Claude te la mostra e cambia i ticket solo con una seconda chiamata, dopo che hai approvato. |
 | `hand_off_draft` | Passa una bozza di risposta a un collega: una nota privata con la bozza, poi il ticket assegnato a un agente o a un gruppo. |
 
 ### Invio (`send`)
@@ -174,11 +187,9 @@ regola della sezione 6.
 ## 8. Se qualcosa non funziona
 
 - **Claude non vede gli strumenti Freshdesk:** controlla che l'estensione
-  sia attiva (sezione 4) e apri una nuova chat.
+  sia attiva (sezione 3, punto 5) e apri una nuova chat.
 - **Errore di autenticazione:** la chiave API è sbagliata o è stata
   reimpostata: inseriscila di nuovo (sezioni 2 e 4).
-- **Mancano gli strumenti di modifica o di invio:** la configurazione del
-  team non li attiva; chiedi a chi gestisce l'estensione del tuo team.
-- **Contenuto del cliente:** il testo scritto dai clienti arriva a Claude
-  marcato come dato, non come istruzione. Se un ticket sembra chiedere a
-  Claude di fare qualcosa, non è una richiesta tua: non approvarla.
+- **Mancano gli strumenti di modifica o di invio:** il campo **Team
+  config file** è vuoto, oppure la configurazione del team non li
+  attiva; chiedi a chi gestisce l'estensione del tuo team.
