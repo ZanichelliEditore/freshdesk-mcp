@@ -22,9 +22,9 @@ Ordered task list. One task = one session (SPEC.md
 **Sizing calibration:** tasks that overflowed: 0 · tasks split after the
 fact: 0 · sessions that ran two tasks: 0 · split points set at planning and
 taken: 0 · split points set at planning and not needed: 7 (T-007, T-001, T-013, T-047, T-050, T-063, T-084) ·
-split points set at planning, pending: 21 (T-017, T-019, T-022, T-023, T-026,
+split points set at planning, pending: 24 (T-017, T-019, T-022, T-023, T-026,
 T-030, T-031, T-032, T-037, T-043, T-049, T-066, T-064, T-068, T-071, T-073, T-077, T-078,
-T-079, T-082, T-090). T-088 sized with no split point (one tool on the
+T-079, T-082, T-090, T-092, T-094, T-097). T-088 sized with no split point (one tool on the
 send wiring, its test file). A
 raised row split at planning (not after the fact): T-064 into T-064, T-068
 and T-069 (`/decompose M2`, 2026-11-25); T-068 into T-068 and T-077 when the
@@ -548,19 +548,44 @@ row that depends on them is sized. (2026-11-27: all answered in RFC
 |---|---|---|---|---|---|
 | T-090 | RFC: `.mcpb` packaging, tooling, signing and the internal bundle | plan | none (may run while T-087 is open) | A new RFC is in `docs/rfc/active/` after `make rfc-sync`, Status Active by the owner's word (no word in session: stop at Proposed, no code); it answers OD-35 to OD-42 with the alternatives rejected, the `user_config` mapping (domain, key `sensitive`, team file, export directory by env, not `args`) and T-091's findings if done (else OD-42 stated open, T-092 waiting on T-091); one dated "extended by" line in `2026-11-25-release-on-npm`; `rfc-reviewer` findings resolved (AGENTS.md rule 9); at acceptance the `proposed` rows T-092 to T-099 re-checked and handed to a `/decompose M4` amendment to size; `make quality` green. Split point: draft and full review round first, stopping at Proposed; owner's answers and acceptance second. | done (2026-11-27) |
 | T-091 | Spike: Claude Desktop facts with a throwaway bundle (owner installs) | spike | none | "Done" holds dated yes/no lines, from a bundle built in the scratchpad with `zip` (no new dependency, nothing tracked) whose entry point logs only shapes, never values: the Node version Claude Desktop runs it on and whether it meets `>=22.19`; what an unset optional `user_config` string, file and directory field arrives as (absent, empty string, or literal `${user_config.<name>}`); whether a `sensitive` field is kept out of plain-text config files; whether a `file` and a `directory` field work; the Claude Desktop version and OS; no real-account call; `make quality` green. | done (2026-11-27) |
-| T-092 | `manifest.json` and `make mcpb` (public bundle) | build | T-090, T-091 | proposed: a test that the manifest's version equals `package.json`'s, the key is `sensitive`, the export directory goes by env, no account value; `make mcpb` writes a bundle holding `dist/` and production `node_modules` only. Split point: manifest and test first, target second. | proposed (2026-11-26) |
-| T-093 | Unset `user_config` reaches the server as unset | build | T-091 | proposed, only if T-091 finds a value `loadConfig` does not already treat as unset (e.g. a literal `${user_config.`): a test that reproduces it, then the fix in `src/config.ts`; dropped if T-091 finds empty strings or absent. | proposed (2026-11-26) |
-| T-094 | `release.yml` builds and attaches the `.mcpb` to the GitHub release | build | T-092 | proposed: `tools/checks/test_release_workflow.py` asserts the new job (every `uses:` by SHA, `contents: write` in that job only); a `workflow_dispatch` run uploads the bundle as an artifact, green. | proposed (2026-11-26) |
-| T-095 | `make mcpb-internal TEAM_CONFIG=<path>` | build | T-092, OD-37, OD-39 | proposed: refuses a path inside the repo, validates the file with the server's schema before packing, writes only to a gitignored directory, the bundle reading its own team file; the install form asks domain and key only; the `account-patterns` hook passes. | proposed (2026-11-26) |
-| T-096 | Zanichelli team config in its internal place (owner action) | spike | T-090, OD-39, OD-40 | proposed: a dated line that `make smoke` passes with `FRESHDESK_MCP_CONFIG` on the internal file, its `toolsets` as OD-40 says; the place named by slug only. | proposed (2026-11-26) |
-| T-097 | Italian operator guide | build | T-090, OD-38 | proposed: a test that every tool of the toolsets the guide covers is named in it; the guide covers installing the bundle, getting the API key, the signing warning (OD-36) and never "consenti sempre" for a `send` tool. Split point: install and key first, tools second. | proposed (2026-11-26) |
-| T-098 | 1.0.0: version, CHANGELOG, tag (owner pushes the tag) | build | T-087 `done` (OD-34), T-093 (or dropped), T-094, T-097, OD-41 | proposed: `tools/checks/release_version.py v1.0.0` passes; after the owner's tag the release run is green and the GitHub release carries the bundle. | proposed (2026-11-26) |
-| T-099 | M4 acceptance: an operator installs on a clean machine (owner and an operator) | spike | T-095, T-096, T-097, T-098 | proposed: "Done" lists dated yes lines: no terminal opened and no Node installed; double-click install; only domain and key typed; the tools listed; one `core` read worked; the key not in a plain-text file. | proposed (2026-11-26) |
+| T-093 | Unset `user_config` reaches the server as unset | build | T-090 | The new config tests fail before the fix and pass after: `FRESHDESK_MCP_CONFIG` and `FRESHDESK_EXPORT_DIR` each holding exactly its own `${user_config.<field>}` loads as unset; the other variable's placeholder, `${__dirname}/team-config.json` (ENOENT `ConfigError`), a placeholder with surrounding text, and a placeholder in DOMAIN or API_KEY keep today's error or path; `make quality` green. Manifest `default: ""` not tested (owner, 2026-11-30; `docs/improvements.md`). | todo (2026-11-30) |
+| T-092 | `manifest.json`, the `@anthropic-ai/mcpb` pin, `make mcpb` (public bundle) | build | T-093 | `test/manifest.test.ts`: manifest version equals `package.json`'s, key `sensitive`, every field by env and `args` empty, no `FRESHDESK_HOST_OVERRIDE`, no `compatibility.runtimes.node`, no account value; `make mcpb` writes a bundle holding only `manifest.json`, `dist/` and production `node_modules`; `make help` lists it; `make quality` green. Split point: manifest, pin and test first; target second. | todo (2026-11-30) |
+| T-102 | Real-bundle Desktop check and `sensitive` recheck (owner installs) | spike | T-092 | "Done" holds dated yes/no lines: Desktop and OS version; `process.versions.electron` present and Node version; one `core` read answered; the dummy key (form only) `grep -c` counts over Desktop's support and log folders, no exclusion; `${__dirname}` expanded in `env` (a scratchpad variant with a synthetic team file); the unsigned-bundle warning text; no account value tracked; `make quality` green. Key in clear: M4 stops for the owner (RFC decision 11). `${__dirname}` not expanded: a new row before T-098. | todo (2026-11-30) |
+| T-094 | `release.yml` builds and attaches the `.mcpb` to the GitHub release | build | T-092 | `tools/checks/test_release_workflow.py` asserts: pack job `contents: read` with the bundle's SHA-256 as a job output; attach the only `contents: write` job, `publish`'s `if:`, both tag checks, only `gh release create --verify-tag`, no `npm`/`npx`; SHA-256 recomputed by `publish` and attach (transit only; no build guard, risk accepted by the owner 2026-11-30); every `uses:` by SHA; `make quality` green; one `workflow_dispatch` run (session may start it, owner 2026-11-30) green with the bundle artifact. Split point: pack and build-to-publish hash first; attach second. | todo (2026-11-30) |
+| T-095 | `make mcpb-internal`: the refusals | build | T-092 | Tests of the TypeScript script under `scripts/mcpb-internal/` (owner, 2026-11-30) refuse: `TEAM_CONFIG` inside a git working tree, also by symlink; any git error other than "not a git repository"; a file the server's schema rejects; `toolsets` outside the tracked list (`core`, `write`, `send`); a valid file outside any git tree passes; `make quality` green. | todo (2026-11-30) |
+| T-096 | Zanichelli team config in its internal place (owner action) | spike | T-090 | A dated line that `make smoke` passes with `FRESHDESK_MCP_CONFIG` on the file on the maintainer's machine, outside any git working tree (OD-39), `toolsets` all three (OD-40); the place named by slug only. | todo (2026-11-30) |
+| T-097 | Italian operator guide | build | T-102 | `test/guida-operatore.test.ts`: every tool of `core`, `write` and `send` is named in `docs/guida-operatore.md`; the never "consenti sempre" rule for `send` is present; the unsigned-bundle text matches T-102; the guide names no domain, allow-list, field meaning or internal place; `account-patterns` passes; `make quality` green. Split point: install, key and warning first; tools second. | todo (2026-11-30) |
+| T-103 | `make mcpb-internal TAG=`: download, check, repack | build | T-095, T-094 | Tests with a fake release: SHA-256 mismatch against the release notes refuses; the repacked manifest has `FRESHDESK_MCP_CONFIG` = `${__dirname}/team-config.json` and no team-file field; staging or output inside a git tree refuses; `make help` lists it; `make quality` green. | todo (2026-11-30) |
+| T-098 | 1.0.0: version, CHANGELOG, tag (owner pushes the tag) | build | T-093, T-094, T-097, T-102 | `tools/checks/release_version.py v1.0.0` passes and the manifest test passes at 1.0.0; after the owner's tag the release run is green and the GitHub release carries the bundle with its SHA-256 in the notes. | todo (2026-11-30) |
+| T-104 | Build the internal bundle from the v1.0.0 release (owner action) | spike | T-098, T-103, T-096 | A dated line: the release SHA-256 check passed; the bundle written outside any git tree; its SHA-256 recorded internally (place by slug); no account value tracked. | todo (2026-11-30) |
+| T-099 | M4 acceptance: an operator installs on a clean machine (owner and an operator) | spike | T-104, T-097, T-102 | "Done" lists dated yes lines: no terminal opened and no Node installed; double-click install; only domain and key typed; the tools listed; one `core` read worked; the key's storage as T-102 found it. | todo (2026-11-30) |
 
 Order: T-090 and T-091 (any order, both may run while T-087 is open);
 then a `/decompose M4` amendment sizes T-092 to T-099 on the RFC's
 answers. No packaging code before T-090 is `done`; no tag, release or
 distributed bundle before T-087 is `done`.
+
+Order (2026-11-30): T-093, T-092, then T-102 and T-094, then T-095,
+T-096 and T-097, then T-103, T-098, T-104, T-099.
+
+**`/decompose M4` amendment (2026-11-30)**, run with the `planner`'s
+proposal and approved by the owner the same day: T-092 to T-099 sized
+from `proposed` to `todo` on RFC `2026-11-27-mcpb-bundle`'s
+"PLAN at acceptance" list. T-093 is confirmed (T-091 found the
+placeholder) and T-092 depends on it. Three rows added: T-102 (the real
+bundle on Desktop, the `sensitive` recheck that RFC decision 11 put in
+T-092, the `${__dirname}` check moved ahead of the tag so a fallback
+fix lands before 1.0.0, and the unsigned-bundle text), split out of
+T-092 because a build row cannot carry an owner's install; T-103
+(download, check and repack) split from T-095, which keeps the
+refusals (more than one new module, SPEC §14.1); T-104 (the owner's
+internal build on v1.0.0). T-098's OD-41 dependency drops (decision
+10). Owner's decisions (2026-11-30): T-094's build guard is none, the
+hash checks are transit only and the risk of a compromised dependency
+altering the build is accepted; the manifest `default: ""` check of
+decision 1 is dropped and logged in `docs/improvements.md`; the
+internal-bundle script is TypeScript under `scripts/mcpb-internal/`;
+the session may start T-094's `workflow_dispatch` run.
 
 ## Wireframes
 
