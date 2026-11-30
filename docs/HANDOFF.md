@@ -4,55 +4,53 @@
 (commits, `path::test`, run URLs); don't narrate. An empty section says
 "none".*
 
-- **Written:** `2026-11-30T15:30:29+01:00`
-- **Describes commit:** `e755137` (T-098 handoff), pushed to
-  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
-  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46439863372
-  (workflow `quality`, success).
+- **Written:** `2026-11-30T16:03:46+01:00`
+- **Describes commit:** `<hash>` (T-104 handoff). **CI:** `<filled by the
+  stamp commit>`.
 
-- **Current task:** T-098 (1.0.0: version, CHANGELOG, tag), done
-  (2026-11-30). Started from `9169b46`. Work `cf0d4b4`, `499ca57`, then
-  `7ab123d` (a first handoff commit, started before the owner asked;
-  left unstamped), then this handoff commit. Owner pushed `v1.0.0` on `499ca57`; release run
-  green, https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46432487133;
-  GitHub release carries `freshdesk-mcp.mcpb` with its SHA-256
-  (`d2459992...ca3a9`, recomputed equal); npm 1.0.0 published with
-  provenance, `latest: 1.0.0`. Task file "Done" has the details.
+- **Current task:** T-104 (internal bundle from the v1.0.0 release, owner
+  action), done (2026-11-30). Started from `eb8e35e`. Work `8e461f8`, then
+  this handoff commit (review wording fixes in the task file). The owner
+  built the bundle before the session; the session checked it read-only:
+  task file "Done". Its SHA-256 is in the gitignored
+  `docs/private/account-facts.md`, slug `internal-bundle-v1.0.0`.
 
-- **Next action:** `/pickup` takes T-104 (internal bundle from the
-  v1.0.0 release, owner action; depends on T-098, T-103, T-096, all
-  `done`): `docs/tasks/T-104-*.md`.
+- **Next action:** `/pickup` takes T-099 (M4 acceptance: an operator
+  installs on a clean machine; owner and an operator; depends on T-104,
+  T-097, T-102, all `done`): `docs/tasks/T-099-operator-install.md`.
 
-- **Read before anything else:** T-103 task file "Open doubts" (`OUT=`
-  required with `TAG`; a signed bundle would be refused; 1.0.0 is
-  unsigned). The real team config path is in the gitignored
-  `docs/private/account-facts.md` (slug `maintainer-app-support`).
+- **Read before anything else:** the bundle to hand the operator is slug
+  `internal-bundle-v1.0.0` (place and SHA-256 in
+  `docs/private/account-facts.md`). T-102's findings on key storage
+  (SPEC §10) are what T-099's "key's storage" line checks against.
 
-- **Reviews:** R1 = `cf0d4b4`.
-  - Full round `9169b46..cf0d4b4`, all three, framed diff file, all four
+- **Reviews:** R1 = `8e461f8`.
+  - Full round `eb8e35e..8e461f8`, all three, framed diff file, all four
     quotes matched for all three. `compliance-reviewer`: wireframes
-    `none`. `security-reviewer`: none (checked the dropped release gates
-    against PLAN: OD-16, OD-34/T-087 met). `code-reviewer`: 2 low: Fixed/
-    Changed entries for things in no released version, fixed in
-    `499ca57`; "confirm T-087 done", dismissed (`done (2026-11-26)`). No
-    Bash call.
-  - No scoped round: `499ca57` is CHANGELOG wording only, no mechanism
+    `none`. `code-reviewer`: Medium, "`make quality` green" pointed at an
+    old checkpoint: fixed (counts on `8e461f8`'s tree in "Done"); Low,
+    build time without zone: fixed (`+01:00`). No Bash call.
+    `security-reviewer`: no blocking; Low, release-notes hash shares the
+    release's trust root: dismissed, it is the check RFC
+    `2026-11-27-mcpb-bundle` defines (a change needs an RFC); Low, owner's
+    run attested not observed: accepted by the owner (2026-11-30); Low,
+    CRC32 per entry not cryptographic: dismissed, local build from a
+    hash-checked file; Info, other manifest fields unchecked: fixed, the
+    session diffed both manifests and "Done" lists every difference.
+  - No scoped round: the fixes are task-file wording only, no mechanism
     (rule 9).
 
-- **Proposed plan changes:** new T-106 (`created` in ticket rows and
-  detail; owner asked 2026-11-30). Carried: T-105 (2026-11-30), T-101
-  (2026-11-27). The owner declined a row for "a nested choice with no
-  lower levels counts as uncategorised" (2026-11-30).
+- **Proposed plan changes:** none new. Carried: T-106 (2026-11-30), T-105
+  (2026-11-30), T-101 (2026-11-27).
 
 - **Open doubts:**
-  - `1ecbb49` (T-103) reviewed by no round.
-  - Carried: "Through `make mcpb-internal TAG=`" not spawned by a test;
-    `812dcf8` reviewed only in T-097's scoped round; `LC_ALL=C` and
-    `GIT_DISCOVERY_ACROSS_FILESYSTEM=1` untested (T-095);
-    `.claude/commands/handoff.md` hash differs from `.faigo.json`;
-    `fwd_emails` (T-100); send RFC's stale A-lines (T-087, T-100); public
-    note to ticket CCs (T-087); T-102's post-scoped-round decode fix,
-    unreviewed, owner judges.
+  - Carried: `1ecbb49` (T-103) reviewed by no round; "Through `make
+    mcpb-internal TAG=`" not spawned by a test; `812dcf8` reviewed only in
+    T-097's scoped round; `LC_ALL=C` and `GIT_DISCOVERY_ACROSS_FILESYSTEM=1`
+    untested (T-095); `.claude/commands/handoff.md` hash differs from
+    `.faigo.json`; `fwd_emails` (T-100); send RFC's stale A-lines (T-087,
+    T-100); public note to ticket CCs (T-087); T-102's post-scoped-round
+    decode fix, unreviewed, owner judges.
 
 - **Dead ends:** none.
 
@@ -61,7 +59,6 @@
   46403091149 for 0.3.1). Accepted by the owner 2026-11-30; not in
   `make quality`.
 
-- **Checkpoint:** `make quality` exit 0 on `499ca57`: Vitest
+- **Checkpoint:** `make quality` exit 0 on `8e461f8`'s tree: Vitest
   "Test Files 62 passed (62)", "Tests 4961 passed (4961)";
-  `tools/checks` "Ran 159 tests", OK; gitleaks Passed. Same counts
-  again on `7ab123d`'s tree at this handoff.
+  `tools/checks` "Ran 159 tests", OK; gitleaks Passed.

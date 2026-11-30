@@ -36,7 +36,7 @@ by slug); no account value tracked; `make quality` green.
 *Filled at `/handoff`:*
 
 ## Done
-- 2026-11-30: the owner built the bundle (15:40) before the session, with
+- 2026-11-30: the owner built the bundle (15:40 +01:00) before the session, with
   `make mcpb-internal TAG=v1.0.0` and the team config of slug
   `maintainer-app-support`; its release SHA-256 check passed (owner,
   2026-11-30: the run was not shown to the session). Checked by the
@@ -45,15 +45,17 @@ by slug); no account value tracked; `make quality` green.
     `d2459992...ca3a9`, equal to the release notes: yes;
   - derived from it: the internal bundle's 1037 public entries equal by CRC,
     `manifest.json` rewritten (`FRESHDESK_MCP_CONFIG` =
-    `${__dirname}/team-config.json`), `team-config.json` added, nothing
-    else: yes;
+    `${__dirname}/team-config.json`, the `team_config` user field dropped,
+    `args` the same value reformatted; nothing else in it differs),
+    `team-config.json` added, nothing else: yes;
   - baked config byte-equal to `maintainer-app-support` (and to
     `maintainer-documents-backup`): yes;
   - written outside any git tree: yes;
   - its SHA-256 recorded internally, slug `internal-bundle-v1.0.0` in the
     gitignored `docs/private/account-facts.md`, not in the repo: yes;
   - no account value tracked: yes (this file and `PLAN.md` only, slugs);
-  - `make quality` green: see the handoff's checkpoint.
+  - `make quality` green on `8e461f8`'s tree: yes (Vitest "Tests 4961
+    passed (4961)", `tools/checks` "Ran 159 tests", OK).
 
 ## Dead ends
 none
