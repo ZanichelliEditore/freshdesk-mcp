@@ -5,8 +5,13 @@
 "none".*
 
 - **Written:** `2026-11-30T09:52:08+01:00`
-- **Describes commit:** `<hash>` (handoff stamp skips CI: handoff), pushed
-  to `ZanichelliEditore/freshdesk-mcp`. **CI:** `<filled at stamp>`.
+- **Describes commit:** `4a2fcd2` (handoff stamp skips CI: journal, token
+  in a body also skips CI), pushed to `ZanichelliEditore/freshdesk-mcp`.
+  **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46385934426
+  (workflow `quality`, ran on `4a2fcd2`: `quality (22.19)`,
+  `quality (24)`, `checks` all success). `347537e` before it has no run
+  (Dead ends).
 
 - **Current task:** improvement `6d73e91` (skip CI on the handoff stamp
   commit), taken by the owner's choice on 2026-11-30 instead of T-093; no
