@@ -4,48 +4,41 @@
 (commits, `path::test`, run URLs); don't narrate. An empty section says
 "none".*
 
-- **Written:** `2026-11-30T16:03:46+01:00`
-- **Describes commit:** `bd65e8c` (T-104 handoff), pushed to
-  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
-  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46446103786
-  (workflow `quality`, success).
+- **Written:** `2026-11-30T16:14:52+01:00`
+- **Describes commit:** `<hash>`, pushed to
+  `ZanichelliEditore/freshdesk-mcp`. **CI:** `<pending>`.
 
-- **Current task:** T-104 (internal bundle from the v1.0.0 release, owner
-  action), done (2026-11-30). Started from `eb8e35e`. Work `8e461f8`, then
-  this handoff commit (review wording fixes in the task file). The owner
-  built the bundle before the session; the session checked it read-only:
-  task file "Done". Its SHA-256 is in the gitignored
-  `docs/private/account-facts.md`, slug `internal-bundle-v1.0.0`.
+- **Current task:** T-099 (M4 acceptance: operator install), parked by
+  the owner, `proposed (2026-11-30)`: not needed now, to be taken when an
+  operator is at hand. Started from `3daa2c7`. Parking `2a8db30`, then
+  this handoff commit (review fixes: the parking note moved from the
+  acceptance cell to an M4 note in `docs/tasks/PLAN.md`). Nothing of the
+  acceptance was run; M4's Done-when (SPEC §13) is not demonstrated.
 
-- **Next action:** `/pickup` takes T-099 (M4 acceptance: an operator
-  installs on a clean machine; owner and an operator; depends on T-104,
-  T-097, T-102, all `done`): `docs/tasks/T-099-operator-install.md`.
+- **Next action:** no `todo` row is free. At `/pickup`, the owner either
+  confirms a `proposed` row as `todo` (T-105, T-106, T-101) or runs
+  `/decompose`; T-099 returns to `todo` only by the owner's word.
 
-- **Read before anything else:** the bundle to hand the operator is slug
-  `internal-bundle-v1.0.0` (place and SHA-256 in
-  `docs/private/account-facts.md`). T-102's findings on key storage
-  (SPEC §10) are what T-099's "key's storage" line checks against.
+- **Read before anything else:** the PLAN note "T-099 parked
+  (2026-11-30, owner)" under M4's order line.
 
-- **Reviews:** R1 = `8e461f8`.
-  - Full round `eb8e35e..8e461f8`, all three, framed diff file, all four
+- **Reviews:** R1 = `2a8db30`.
+  - Full round `3daa2c7..2a8db30`, all three, framed diff file, all four
     quotes matched for all three. `compliance-reviewer`: wireframes
-    `none`. `code-reviewer`: Medium, "`make quality` green" pointed at an
-    old checkpoint: fixed (counts on `8e461f8`'s tree in "Done"); Low,
-    build time without zone: fixed (`+01:00`). No Bash call.
-    `security-reviewer`: no blocking; Low, release-notes hash shares the
-    release's trust root: dismissed, it is the check RFC
-    `2026-11-27-mcpb-bundle` defines (a change needs an RFC); Low, owner's
-    run attested not observed: accepted by the owner (2026-11-30); Low,
-    CRC32 per entry not cryptographic: dismissed, local build from a
-    hash-checked file; Info, other manifest fields unchecked: fixed, the
-    session diffed both manifests and "Done" lists every difference.
-  - No scoped round: the fixes are task-file wording only, no mechanism
-    (rule 9).
+    `none`. `security-reviewer`: none, no account value. `code-reviewer`:
+    Medium, HANDOFF pointed at T-099: fixed by this rewrite; Low,
+    `proposed` used for a sized row with a task file: the PLAN note
+    states it, the rule change left to the owner (open doubt); Low,
+    parking note in the acceptance cell: fixed, moved to the M4 note.
+  - No scoped round: the fixes are wording only, no mechanism (rule 9).
 
 - **Proposed plan changes:** none new. Carried: T-106 (2026-11-30), T-105
   (2026-11-30), T-101 (2026-11-27).
 
 - **Open doubts:**
+  - New: PLAN.md's `proposed` rule ("not yet sized … no task file") does
+    not describe a parked sized row like T-099: owner to judge at the
+    next `/decompose`.
   - Carried: `1ecbb49` (T-103) reviewed by no round; "Through `make
     mcpb-internal TAG=`" not spawned by a test; `812dcf8` reviewed only in
     T-097's scoped round; `LC_ALL=C` and `GIT_DISCOVERY_ACROSS_FILESYSTEM=1`
@@ -61,6 +54,6 @@
   46403091149 for 0.3.1). Accepted by the owner 2026-11-30; not in
   `make quality`.
 
-- **Checkpoint:** `make quality` exit 0 on `8e461f8`'s tree: Vitest
+- **Checkpoint:** `make quality` exit 0 on `2a8db30`'s tree: Vitest
   "Test Files 62 passed (62)", "Tests 4961 passed (4961)";
   `tools/checks` "Ran 159 tests", OK; gitleaks Passed.

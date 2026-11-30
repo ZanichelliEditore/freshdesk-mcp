@@ -37,18 +37,25 @@ value tracked; `make quality` green.
 *Filled at `/handoff`:*
 
 ## Done
-Commits and tests, not narration.
+- Not run: parked by the owner (2026-11-30), no operator at hand.
+  Status `proposed (2026-11-30)`, commit `2a8db30`; the PLAN note under
+  M4's order line records it. No acceptance line is met; M4's Done-when
+  is not demonstrated.
+- `make quality` exit 0 on `2a8db30`'s tree: Vitest "Test Files 62
+  passed (62)", "Tests 4961 passed (4961)"; `tools/checks` "Ran 159
+  tests", OK; gitleaks Passed.
 
 ## Dead ends
 none
 
 ## Open doubts
-none
+- `proposed` is used for a sized row with a task file, which PLAN.md's
+  status rule does not describe (code-reviewer, 2026-11-30): the owner
+  may add a parked case to the rule at the next `/decompose`.
 
 ## Context pressure
-low | ok | tight | overflowed — and, if tight or overflowed, how it should
-have been split.
+low
 
 ## Next action
-Only if the status is still `doing`: the exact first step for the next
-session.
+When the owner sets the row back to `todo`: `/pickup`, then the install
+with an operator, recording the acceptance lines here.
