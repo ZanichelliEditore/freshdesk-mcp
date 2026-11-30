@@ -44,7 +44,9 @@ toolsets outside a tracked list.
 ## Acceptance
 Tests refuse: a path inside a git working tree, also through a symlink;
 each git error other than "not a git repository"; a file the server's
-schema rejects; a `toolsets` entry outside the tracked list; a valid
+schema rejects; a `toolsets` entry outside the tracked list, tested with a narrower
+list injected (e.g. `["core"]` against `toolsets: ["send"]`), since the
+schema already refuses any name outside the three; a valid
 file outside any git tree passes; `make quality` green.
 
 ---

@@ -46,7 +46,8 @@ green); the `make mcpb` target second.
 ## Acceptance
 `test/manifest.test.ts` asserts: manifest version equals `package.json`'s;
 the key field is `sensitive`; every field goes by env and `args` is
-empty; no `FRESHDESK_HOST_OVERRIDE`; no `compatibility.runtimes.node`;
+empty; the `env` values of the two optional fields equal the
+placeholders `src/config.ts` takes as unset (T-093); no `FRESHDESK_HOST_OVERRIDE`; no `compatibility.runtimes.node`;
 no account value. `make mcpb` writes a bundle whose listing holds only
 `manifest.json`, `dist/` and production `node_modules` (no
 devDependency); `make help` lists it; `make quality` green.

@@ -23,6 +23,7 @@ only, so an install with either field empty starts (RFC
   or `FRESHDESK_API_KEY` (an error).
 
 ## Out of scope
+- The tie between these field names and the manifest's: T-092's test.
 - Whether a manifest `default: ""` avoids the placeholder: dropped by
   the owner (2026-11-30), logged in `docs/improvements.md`.
 - `--export-dir` / `parseCliArgs` (the manifest passes no `args`).
@@ -40,8 +41,9 @@ only, so an install with either field empty starts (RFC
 `none`
 
 ## Acceptance
-The new config tests fail before the fix and pass after: each of the two
-variables holding exactly its own placeholder loads as unset; the other
+The two unset cases fail before the fix and pass after: each of the two
+variables holding exactly its own placeholder loads as unset. Regression
+guards, passing before and after: the other
 variable's placeholder, `${__dirname}/team-config.json`, a placeholder
 with surrounding text, and a placeholder in DOMAIN or API_KEY keep
 today's error or path; `make quality` green.

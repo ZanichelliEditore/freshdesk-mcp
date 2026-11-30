@@ -51,11 +51,17 @@ Pack job and the `build`-to-`publish` hash first; attach job second.
 `none`
 
 ## Acceptance
-`tools/checks/test_release_workflow.py` asserts the pack job's
-`contents: read` and hash output, the attach job as the only
-`contents: write` job with `publish`'s `if:`, both tag checks, only
-`gh release create --verify-tag`, no `npm`/`npx`, the hash recomputed by
-`publish` and attach, every `uses:` by SHA; `make quality` green; one
+`tools/checks/test_release_workflow.py` asserts: the pack job's
+`contents: read` and hash output; `permissions(attach)` exactly
+`contents: write`, no `id-token`, and `id-token: write` still appears
+once (in `publish`); `needs(attach)` = `quality`, `gitleaks`, `build`
+and the pack job; `publish`'s `if:`; both tag checks; only
+`gh release create --verify-tag`; no `npm`/`npx`; `persist-credentials:
+false` on attach's checkout; no job references a token or secret except
+attach, whose one reference is `github.token` as `GH_TOKEN` on the
+`gh release create` step (the existing token and permission tests
+narrowed to exactly this, not loosened for the file); the hash
+recomputed by `publish` and attach; every `uses:` by SHA; `make quality` green; one
 `workflow_dispatch` run green with the bundle artifact, its URL in
 "Done".
 

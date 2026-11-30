@@ -106,6 +106,10 @@ Each open decision (PLAN M4, OD-35 to OD-42) with the owner's answer
   `FRESHDESK_DOMAIN` or `FRESHDESK_API_KEY` stays an error. A manifest `default` of `""` might avoid the placeholder; it was
   not tested, so T-093 checks it before choosing between the two.
 
+  *Amended by `/decompose M4`, 2026-11-30 (owner): the `default: ""`
+  check is dropped; T-093 fixes the code; the idea is in
+  `docs/improvements.md`.*
+
 ### 2. OD-35, the tool: `@anthropic-ai/mcpb` as a pinned devDependency (a)
 
 Pinned to an exact version (`2.1.2` or the then-current one) in
@@ -180,6 +184,10 @@ more rights):
   `build`; the pack job starting from `build`'s tarball; attach comparing
   the bundle's server files with the tarball) is open for T-094, decided
   by the owner (T-090 "Open doubts").
+
+  *Amended by `/decompose M4`, 2026-11-30 (owner): no build guard. The
+  hash checks stay transit-only and the risk of a compromised dependency
+  altering the build is accepted.*
 - **Attach, `contents: write`:** `needs: [quality, gitleaks, build]` and
   the pack job; the same `if:` as `publish` (`github.event_name ==
   'push' && startsWith(github.ref, 'refs/tags/v')`), so a
@@ -374,6 +382,14 @@ with Anthropic and waiting.
   - T-098: its `OD-41` dependency drops (decision 10).
   - T-099: gated on the `sensitive` recheck; its DPO precondition is
     met (2026-11-23).
+
+- *Amended by `/decompose M4`, 2026-11-30:* the real-bundle start, the
+  `sensitive` recheck, the `${__dirname}` check and the unsigned-bundle
+  text, placed above in T-092, T-095 and T-097, run in the new owner row
+  T-102, before the tag; a `${__dirname}` fallback becomes its own row
+  before T-098. The internal bundle splits into T-095 (refusals), T-103
+  (download and repack) and T-104 (the owner's build). Build guard: none
+  (decision 5's note).
 
 ## Alternatives considered
 

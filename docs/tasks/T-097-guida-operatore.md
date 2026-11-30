@@ -39,7 +39,8 @@ Install, key and warning first; tools second.
 ## Acceptance
 `test/guida-operatore.test.ts`: every registered tool of `core`, `write`
 and `send` is named in the guide; the "consenti sempre" rule for `send`
-is present; the unsigned-bundle text matches T-102's result; the
+is present; the unsigned-bundle text matches T-102's result; the guide
+names no domain, allow-list, field meaning or internal place; the
 `account-patterns` hook passes; `make quality` green.
 
 ---

@@ -18,10 +18,18 @@ expands, and what an unsigned bundle shows.
 - Desktop and OS version; `process.versions.electron` present and the
   Node version (a start on the machine's own Node must not pass
   unnoticed); one `core` read answered.
-- `sensitive` recheck (T-091 "Open doubts"): a dummy key typed in the
-  form only, never in the manifest; no `--exclude`; `grep -c` counts
-  over Desktop's support and log folders, the installed `manifest.json`
-  included.
+- Steps in this order: install with a dummy key; run the recheck;
+  then reconfigure with the real key; then the `core` read.
+- `sensitive` recheck (T-091 "Open doubts"): the dummy key typed in the
+  form only, never in the manifest; no `--exclude`; counts over
+  Desktop's support and log folders, the installed `manifest.json`
+  included, for the ASCII form, the UTF-16LE form (`grep -c -a -P` with
+  the bytes interleaved with `\x00`) and the base64 form; and positive
+  evidence of where the key is kept (e.g. a keychain entry listed by
+  service name). Zero counts with no storage found is "unresolved", not
+  yes.
+- Counts recorded per folder as `~/Library/...`, never raw `grep`
+  output (it prints home paths: AGENTS.md rule 2).
 - `${__dirname}`: a local variant (scratchpad, nothing tracked) whose
   manifest sets `FRESHDESK_MCP_CONFIG` to
   `${__dirname}/team-config.json` with a synthetic team file enabling
@@ -31,12 +39,13 @@ expands, and what an unsigned bundle shows.
 - One `core` read on the real account: the call only, no value recorded.
 
 ## Out of scope
-- Any tracked change except this task file's results.
+- Any tracked change except this task file's results and SPEC.md
+  §10's key line.
 - Fixing a `${__dirname}` failure: a new row before T-098 (resolve a
   relative `FRESHDESK_MCP_CONFIG` against the entry point).
 
 ## Stop rule
-If the key is found in clear, M4 stops: the owner decides (RFC decision
+If the key is found in clear, or its storage stays unresolved, M4 stops: the owner decides (RFC decision
 11). Rows T-097 and T-099 do not start.
 
 ## Spec sections to read
@@ -50,11 +59,13 @@ If the key is found in clear, M4 stops: the owner decides (RFC decision
 `none`
 
 ## Acceptance
-"Done" holds dated yes/no lines: Desktop and OS version; Electron
-present and Node version; one `core` read answered; the dummy key's
-`grep -c` counts (no exclusion); `${__dirname}` expanded (yes/no);
-unsigned-bundle warning text; no account value tracked; `make quality`
-green.
+"Done" holds dated yes/no lines, in the step order above: Desktop and OS
+version; Electron present and Node version; the dummy key's ASCII,
+UTF-16LE and base64 counts per folder (as `~/Library/...`, no exclusion)
+and where the key is kept (found, or "unresolved", which gates T-097 and
+T-099 like "in clear"); one `core` read answered with the real key;
+`${__dirname}` expanded (yes/no); unsigned-bundle warning text; no
+account value tracked; `make quality` green.
 
 ---
 *Filled at `/handoff`:*
