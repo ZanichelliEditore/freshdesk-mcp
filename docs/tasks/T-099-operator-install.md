@@ -2,7 +2,7 @@
 
 - **Type:** spike
 - **Phase:** M4
-- **Status:** todo
+- **Status:** proposed (2026-11-30): parked by the owner, not needed now; to be taken when an operator is at hand. No session takes it until the owner sets it back to `todo`.
 - **Depends on:** T-104, T-097, T-102
 - **Created:** 2026-11-26 (sized 2026-11-30, `/decompose M4` amendment)
 
