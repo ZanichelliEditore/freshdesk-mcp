@@ -5,7 +5,10 @@
 "none".*
 
 - **Written:** `2026-11-30T12:15:45+01:00`
-- **Describes commit:** `<hash>` (T-094 handoff). **CI:** `<run>`.
+- **Describes commit:** `eb363e7` (T-094 handoff), pushed to
+  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46407819367
+  (workflow `quality`, success).
 
 - **Current task:** T-094 (`release.yml` pack and attach jobs), done
   (2026-11-30). Started from `5914c03`. Work `3af8483`, owner's run
