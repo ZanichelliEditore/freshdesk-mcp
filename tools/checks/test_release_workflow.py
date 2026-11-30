@@ -180,8 +180,9 @@ def run_script(step: str) -> str:
 
 
 def run(script: str, cwd: str, env: dict[str, str]) -> int:
-    """Exit code of `script` under Actions' default shell for `run:`."""
-    shell = ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script]
+    """Exit code of `script` under Actions' shell for a `run:` with no
+    `shell:` (`bash -e {0}`: no pipefail)."""
+    shell = ["bash", "-e", "-c", script]
     full = {"PATH": os.environ["PATH"], **env}
     done = subprocess.run(shell, cwd=cwd, env=full, capture_output=True, check=False)
     return done.returncode
@@ -256,7 +257,6 @@ class ReleaseWorkflow(unittest.TestCase):
         cls.jobs = jobs(cls.raw)
         cls.publish = cls.jobs.get("publish", "")
         cls.dry_run = cls.jobs.get("dry-run", "")
-        cls.pack = cls.jobs.get("pack", "")
         cls.attach = cls.jobs.get("attach", "")
 
     def test_one_job_publishes_and_it_is_publish(self) -> None:
@@ -370,12 +370,12 @@ class ReleaseWorkflow(unittest.TestCase):
             self.assertNotRegex(self.jobs[name], r"(?m)^\s+ref:", name)
 
     def test_checks_and_publish_steps_are_unconditional(self) -> None:
-        for name, recheck in (("publish", "sha256sum"), ("attach", "sha256sum")):
+        for name in ("publish", "attach"):
             job = self.jobs[name]
             for needle in (
                 "release_version.py",
                 "git merge-base --is-ancestor",
-                recheck,
+                "sha256sum",
             ):
                 index = first_step_with(job, needle)
                 self.assertGreaterEqual(index, 0, (name, needle))
@@ -458,7 +458,9 @@ class BundleAndHashes(unittest.TestCase):
                 rf"(?m)^          EXPECTED: \$\{{\{{ needs\.{producer}\.outputs\.sha256 \}}\}}$",
             )
             index = steps(job).index(step)
-            self.assertLess(first_step_with(job, "actions/download-artifact@"), index)
+            download = first_step_with(job, "actions/download-artifact@")
+            self.assertGreaterEqual(download, 0, consumer)
+            self.assertLess(download, index, consumer)
             self.assertLess(index, action_index(job), consumer)
 
     def test_hash_round_trip_passes_and_every_mismatch_is_refused(self) -> None:
@@ -494,6 +496,18 @@ class BundleAndHashes(unittest.TestCase):
                 dst.unlink()
                 self.assertNotEqual(run(check, cwd, {"EXPECTED": good}), 0, consumer)
 
+                if os.geteuid() != 0:  # root reads a mode-000 file
+                    dst.write_bytes(b"bundle bytes")
+                    dst.chmod(0)
+                    self.assertNotEqual(run(check, cwd, {"EXPECTED": ""}), 0)
+                    self.assertNotEqual(run(check, cwd, {"EXPECTED": good}), 0)
+                    src.chmod(0)
+                    out.write_text("")
+                    code = run(make, str(Path(tmp, "src")), {"GITHUB_OUTPUT": str(out)})
+                    self.assertNotEqual(code, 0, f"{producer} unreadable file")
+                    self.assertEqual(out.read_text(), "", producer)
+                    src.chmod(0o600)
+
                 src.unlink()
                 code = run(make, str(Path(tmp, "src")), {"GITHUB_OUTPUT": str(out)})
                 self.assertNotEqual(code, 0, f"{producer} with no file")
@@ -524,6 +538,21 @@ class BundleAndHashes(unittest.TestCase):
             first_step_with(self.attach, "actions/download-artifact@")
         ]
         self.assertRegex(download, r"(?m)^\s+name: mcpb$")
+        actions = {
+            ref.split("@")[0] for ref in re.findall(r"uses:\s*(\S+)", self.attach)
+        }
+        self.assertEqual(actions, {"actions/checkout", "actions/download-artifact"})
+
+    def test_every_checkout_drops_its_credentials(self) -> None:
+        for name, job in self.jobs.items():
+            for step in steps(job):
+                if "actions/checkout@" in step:
+                    self.assertRegex(step, r"(?m)^\s+persist-credentials: false$", name)
+
+    def test_no_run_script_interpolates_an_expression(self) -> None:
+        for name, job in self.jobs.items():
+            for step in steps(job):
+                self.assertNotIn("${{", run_script(step), name)
 
     def test_the_one_gh_command_is_release_create_with_verify_tag(self) -> None:
         calls = []

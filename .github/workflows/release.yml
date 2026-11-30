@@ -96,7 +96,9 @@ jobs:
           set -- *.tgz
           test "$#" -eq 1
           test -f "$1"
-          echo "sha256=$(sha256sum "$1" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          h=$(sha256sum "$1" | cut -d' ' -f1)
+          [[ "$h" =~ ^[0-9a-f]{64}$ ]] || exit 1
+          echo "sha256=$h" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
@@ -136,7 +138,9 @@ jobs:
           set -- package/*.tgz
           test "$#" -eq 1
           test -f "$1"
-          test "$(sha256sum "$1" | cut -d' ' -f1)" = "$EXPECTED" || {
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]] || exit 1
+          h=$(sha256sum "$1" | cut -d' ' -f1)
+          [[ "$h" = "$EXPECTED" ]] || {
             echo "::error::$1 does not match build's SHA-256"; exit 1; }
       - name: publish
         run: npm publish ./package/*.tgz --provenance --access public
@@ -165,7 +169,9 @@ jobs:
           set -- build/*.mcpb
           test "$#" -eq 1
           test -f "$1"
-          echo "sha256=$(sha256sum "$1" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          h=$(sha256sum "$1" | cut -d' ' -f1)
+          [[ "$h" =~ ^[0-9a-f]{64}$ ]] || exit 1
+          echo "sha256=$h" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mcpb
@@ -201,7 +207,9 @@ jobs:
           set -- mcpb/*.mcpb
           test "$#" -eq 1
           test -f "$1"
-          test "$(sha256sum "$1" | cut -d' ' -f1)" = "$EXPECTED" || {
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]] || exit 1
+          h=$(sha256sum "$1" | cut -d' ' -f1)
+          [[ "$h" = "$EXPECTED" ]] || {
             echo "::error::$1 does not match pack's SHA-256"; exit 1; }
       - name: create the release
         env:
