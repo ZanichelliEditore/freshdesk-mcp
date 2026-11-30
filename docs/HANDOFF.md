@@ -5,7 +5,10 @@
 "none".*
 
 - **Written:** `2026-11-30T14:02:33+01:00`
-- **Describes commit:** `<hash>` (T-097 handoff). **CI:** `<pending>`
+- **Describes commit:** `dc81804` (T-097 handoff), pushed to
+  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46424588024
+  (workflow `quality`, success).
 
 - **Current task:** T-097 (Italian operator guide), done (2026-11-30).
   Started from `f3c862e`. Work `3c79f97`, `4e97772`, `4addc15`,
