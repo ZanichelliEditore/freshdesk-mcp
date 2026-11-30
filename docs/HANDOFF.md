@@ -5,7 +5,10 @@
 "none".*
 
 - **Written:** `2026-11-30T11:37:35+01:00`
-- **Describes commit:** `<hash>` (T-102 handoff). **CI:** `<pending>`.
+- **Describes commit:** `d646b19` (T-102 handoff), pushed to
+  `ZanichelliEditore/freshdesk-mcp`. **CI:** green,
+  https://github.com/ZanichelliEditore/freshdesk-mcp/actions/runs/46401913926
+  (workflow `quality`, success).
 
 - **Current task:** T-102 (real-bundle Desktop check, `sensitive`
   recheck), done (2026-11-30). Started from `e118ab2`. Results
