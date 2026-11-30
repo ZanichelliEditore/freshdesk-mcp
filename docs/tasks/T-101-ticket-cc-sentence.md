@@ -28,9 +28,18 @@ descriptions, the shared "Not sent" text, README and the operator guide.
     T-083, T-084 and T-088 (their `done` lines stay as history).
   - "The core is unchanged"; alternatives rejected (keep the warning; list
     or refuse the ticket's CCs, OD-21 (b) and (c)).
-  - The "API assumptions, all unchecked" header replaced by dated yes/no
-    pointers: A1 to A6 to T-087's task file, A5/OD-29 to T-100's. No account
-    value.
+  - OD-21's "(c) remains the change to make if T-087 or use shows the
+    copies matter" (RFC `:282-284`): T-087's A4 run showed the copy, so
+    the condition was met; the owner declined (c) on 2026-11-27. The clause
+    is reworded to say so.
+  - The residual risk, stated: with the sentence gone, the person approving
+    a reply or public note gets no prompt that off-list ticket CCs (and
+    `fwd_emails`) may also receive the body; this widens threats 1 and 2
+    (a steered body, or "always allow", reaches every ticket CC unseen).
+  - The RFC body's "API assumptions, all unchecked" header (`:65`) replaced
+    by a dated line pointing to the results: A1 to A6 to T-087's task file,
+    A5/OD-29 to T-100's, yes/no only, no account value; the Amendments
+    entry lists this body edit.
 - SPEC §8.2 (`SPEC.md:289`, `:291`) and §9 (`:335`): the recipient fact marked
   accepted (owner, 2026-11-27).
 - Code: delete `EXISTING_CC` and its use in `src/tools/confirm.ts`; the
@@ -39,6 +48,13 @@ descriptions, the shared "Not sent" text, README and the operator guide.
   (`confirm.ts:13-14`, `add-public-note.ts:21`).
 - Tests first, shown failing: the sentence absent from the "Not sent" text and
   both listed descriptions; every other sentence kept.
+- Tests: `test/tools/confirm.test.ts:100-102` (the "carries OD-21's CC
+  sentence" case flips to absent) and `:104-106` (the forward case keeps
+  asserting absence, the `CC_SENTENCE` constant at `:10-11` inlined or kept
+  as the test's own literal); `test/tools/send/reply-to-ticket.test.ts:154`,
+  `:533-540`; `test/tools/send/add-public-note.test.ts:163`, `:461`. A grep
+  of `test/`, `scripts/` and `tools/` at `/decompose` (2026-11-30) found no
+  other file holding the sentence.
 - Docs: `README.md:157`, `:163`; `docs/guida-operatore.md:126-127`;
   `docs/architecture/overview.md:42`, `:57`, `:59`; `docs/tool-catalogue.md:49`;
   `CHANGELOG.md` "Unreleased"; a dated pointer under T-100's `fwd_emails` doubt.
@@ -72,37 +88,56 @@ descriptions, the shared "Not sent" text, README and the operator guide.
 `none`
 
 ## Acceptance
-The RFC's dated "Amendments" entry as above, with `rfc-reviewer`'s findings
-resolved; tests written first and shown failing: `test/tools/confirm.test.ts`,
-`test/tools/send/reply-to-ticket.test.ts` and
-`test/tools/send/add-public-note.test.ts` assert "existing CC" is absent from
-the "Not sent" text and from both listed descriptions, while the note still
-starts `Ticket ${id}: check with the user that ticket ${id}`, each description
-still starts "First check with the user that ticket_id is the ticket they
-mean" and keeps "Never choose 'always allow' for this tool" and "Freshdesk
-automations may act on the reply/note", and the note's requester-visibility
-sentence stays; `test/tools/send/forward-ticket.test.ts` unchanged;
-`grep -rn "existing CC" src/ README.md docs/tool-catalogue.md` prints nothing
-and "in copia (CC)" is gone from `docs/guida-operatore.md`, while README and
-the guide still say a reply goes to the requester; T-100's `fwd_emails` doubt
-carries a dated pointer to the amendment; `git diff --stat main -- src/core`
-prints nothing; `make quality` green.
+Base: `2908b15` (the `/decompose T-101` commit).
+
+- The RFC's dated "Amendments" entry with every In-scope bullet above
+  (A4 and `fwd_emails` accepted, the recipient fact kept and marked
+  accepted, (c)'s condition met and declined, the residual risk widening
+  threats 1 and 2, the core unchanged, alternatives rejected, the
+  `:65` header replaced by the results pointer); SPEC §8.2 (`:289`, `:291`)
+  and §9 (`:335`) marked accepted; T-100's `fwd_emails` doubt carries a
+  dated pointer to the amendment; `rfc-reviewer`'s findings resolved.
+- Tests written first and shown failing on exactly
+  `confirm.test.ts:100-102`, `reply-to-ticket.test.ts:154`, `:533-540`,
+  `add-public-note.test.ts:163`, `:461`: each asserts "existing CC" is
+  absent from the "Not sent" text and from both listed descriptions, while
+  the note still starts `Ticket ${id}: check with the user that ticket
+  ${id}`, each description still starts "First check with the user that
+  ticket_id is the ticket they mean" and keeps "Never choose 'always allow'
+  for this tool" and "Freshdesk automations may act on the reply/note", and
+  the note's requester-visibility sentence stays;
+  `test/tools/send/forward-ticket.test.ts` unchanged.
+- `grep -rn "existing CC" src/ README.md docs/tool-catalogue.md
+  docs/architecture/overview.md` prints nothing (`test/` is left out: its
+  absence assertions, `forward-ticket.test.ts:162` among them, hold the
+  phrase); "in copia (CC)" and any
+  other mention of ticket CCs are gone from `docs/guida-operatore.md`
+  (read, not only grepped), while README (`:155`) and the guide (`:192`)
+  still say a reply goes to the requester, without "only".
+- `git diff --stat 2908b15..HEAD -- src/core` and `git diff --stat --
+  src/core` both print nothing, run after the last commit.
+- `make quality` green.
 
 **Steps:**
 1. Amendment, SPEC markings, T-100 pointer; `rfc-reviewer`. Verify: findings
    resolved; diff touches `docs/` and `SPEC.md` only. Commit.
-2. Flip the assertions (`confirm.test.ts:11`, `reply-to-ticket.test.ts:154`,
-   `:539`, `add-public-note.test.ts:163`, `:461`). Verify: `make test` red on
-   exactly those.
-3. Delete the constant, its use, the two sentences and the comments. Verify:
+2. Flip the assertions listed above. Verify: `make test` red on exactly
+   those.
+3. Delete `EXISTING_CC` (`confirm.ts:19-20`) and its push (`:57`), the two
+   description sentences (`reply-to-ticket.ts:67`, `add-public-note.ts:70`,
+   keeping the automations sentence they share a string with) and update
+   the comments (`confirm.ts:13-14`, `add-public-note.ts:21`). Verify:
    `make test` green, `src/` grep empty.
-4. README, guide, overview, catalogue, CHANGELOG. Verify: doc grep empty.
-5. Three reviewers in parallel, then `make quality`. Verify: green, `src/core`
-   diff empty.
+4. README, guide, overview, catalogue, CHANGELOG "Unreleased". Verify: doc
+   grep empty, guide read.
+5. Three reviewers in parallel, then `make quality`. Verify: green, both
+   `src/core` diffs empty.
 
 **Split point:** if the session runs long, stop after step 1 (amendment
-committed). Steps 2 to 5 become T-107 "Drop the ticket-CC sentence from the
-send tools' text and user docs" (`build`, depends on T-101).
+committed). T-101 then closes on the first bullet, the `src/core` line and
+`make quality`; steps 2 to 5 and the second, third and fourth bullets become
+T-107 "Drop the ticket-CC sentence from the send tools' text and user docs"
+(`build`, depends on T-101).
 
 ---
 *Filled at `/handoff`:*
