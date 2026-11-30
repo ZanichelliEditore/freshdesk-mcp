@@ -3,8 +3,9 @@
 // directory or is not a plain file: a `..` or `.` segment, an absolute path
 // (`/`, a drive letter), a backslash, a NUL, an empty segment, a directory
 // entry, a symlink (Unix mode 0o120000 in the external attributes), or a name
-// twice. Zip64, a multi-disk archive, bytes before or after the central
-// directory, and a count that does not match are refused too. The unpacker is
+// twice. Zip64, a multi-disk archive, a central directory that does not end
+// where the end record starts, bytes after the end record, and a count that
+// does not match are refused too. The unpacker is
 // `unpackExtension` of the locked `@anthropic-ai/mcpb` (fflate's `unzipSync`),
 // which writes every entry as a regular file; `checkUnpacked` then compares
 // what it wrote with this list.

@@ -14,6 +14,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -21,7 +22,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32, inflateRawSync } from "node:zlib";
 import { packExtension } from "@anthropic-ai/mcpb";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   type BuildDeps,
   type BuildInput,
@@ -29,11 +30,17 @@ import {
   INTERNAL_CONFIG_ENV,
   internalManifest,
 } from "../scripts/mcpb-internal/build.js";
-import { type Git, RefusalError } from "../scripts/mcpb-internal/guards.js";
+import { checkSchemaAndToolsets, type Git, RefusalError } from "../scripts/mcpb-internal/guards.js";
 import { checkTag, notesSha256, type Release, sha256 } from "../scripts/mcpb-internal/release.js";
 import { checkedEntryNames } from "../scripts/mcpb-internal/zip.js";
 import { TRACKED_TOOLSETS } from "../scripts/mcpb-internal/toolsets.js";
 import { gitInit, tmpGit } from "./support/cli-process.js";
+
+// The real checks, recorded: which paths the schema check ran on.
+vi.mock("../scripts/mcpb-internal/guards.js", async (original) => {
+  const actual = await original<typeof import("../scripts/mcpb-internal/guards.js")>();
+  return { ...actual, checkSchemaAndToolsets: vi.fn(actual.checkSchemaAndToolsets) };
+});
 
 const ROOT = join(import.meta.dirname, "..");
 const root = mkdtempSync(join(tmpdir(), "freshdesk-mcp-mcpb-build-"));
@@ -305,6 +312,16 @@ describe("the bundle's zip entries", () => {
     expect(message).toMatch(expected);
   });
 
+  it("refuses, and leaves no OUT, when mcpb's pack drops a public entry", async () => {
+    const withMap = zip([
+      { name: "manifest.json", data: MANIFEST },
+      { name: "dist/cli.js", data: "console.log('stub');\n" },
+      { name: "dist/cli.js.map", data: "{}" },
+    ]);
+    const { message } = await refused({}, { release: release(withMap) });
+    expect(message).toMatch(/not the public ones plus the team config/);
+  });
+
   it("refuses bytes that are no zip", async () => {
     const { message } = await refused(
       {},
@@ -354,7 +371,18 @@ describe("TEAM_CONFIG through the TAG path (T-095's refusals, before the release
     expect(message).toMatch(/TEAM_CONFIG is not set/);
   });
 
-  it("validates the staged copy: a source changed after its first check is refused", async () => {
+  it("validates the staged copy, the file packed: the last schema check runs on staging's team-config.json", async () => {
+    const checks = vi.mocked(checkSchemaAndToolsets);
+    checks.mockClear();
+    const d = deps();
+    await buildInternal(input(), d);
+    const paths = checks.mock.calls.map(([path]) => path);
+    expect(paths).toHaveLength(2);
+    expect(paths[1]).toMatch(/freshdesk-mcp-internal-[^/]+\/bundle\/team-config\.json$/);
+    expect(paths[1]?.startsWith(d.stagingRoot)).toBe(true);
+  });
+
+  it("refuses a source changed after its first check, before the copy", async () => {
     const source = teamFile();
     const fake = release(BUNDLE);
     const swap: Release = {
@@ -415,6 +443,18 @@ describe("OUT and staging outside any git working tree", () => {
     expect(readFileSync(out, "utf8")).toBe("old");
   });
 
+  it("takes OUT's `..` as text, as mcpb writes it: an existing file there refuses", async () => {
+    const base = dir();
+    writeFileSync(join(base, "internal.mcpb"), "old");
+    writeFileSync(join(base, "internal.mcpb.keep"), "");
+    const deep = join(dir(), "deep"); // the kernel's `link/..` is deep's parent, with no internal.mcpb
+    mkdirSync(deep);
+    symlinkSync(deep, join(base, "link"), "dir");
+    const { message } = await refused({ out: `${base}/link/../internal.mcpb` });
+    expect(message).toMatch(/already exists/);
+    expect(readFileSync(join(base, "internal.mcpb"), "utf8")).toBe("old");
+  });
+
   it.each([undefined, "", "internal.zip"])("refuses an OUT %j not ending in .mcpb", async (out) => {
     const { message } = await refused({ out });
     expect(message).toMatch(/OUT must name the bundle/);
@@ -472,6 +512,7 @@ describe("a build that passes", () => {
 
     const bytes = new Uint8Array(readFileSync(out));
     expect(built.sha256).toBe(sha256(bytes));
+    expect(statSync(out).mode & 0o777).toBe(0o600);
     expect(checkedEntryNames(bytes).sort()).toEqual([
       "dist/cli.js",
       "manifest.json",

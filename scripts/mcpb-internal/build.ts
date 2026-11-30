@@ -16,13 +16,22 @@
 //   8. TEAM_CONFIG's bytes written as `team-config.json`, and T-095's schema
 //      and toolsets refusals run again on that staged copy: the file
 //      validated is the file packed.
-//   9. Repacked with mcpb's `packExtension`; the result's entries must be
-//      the public ones plus `team-config.json`.
+//   9. Repacked with mcpb's `packExtension`, OUT made 0600; the result's
+//      entries must be the public ones plus `team-config.json`, or OUT is
+//      removed.
 // The staging directory holds the team config and is removed at the end,
 // refused or not. Returns OUT's real path and its SHA-256.
 
-import { lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  chmodSync,
+  lstatSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { join, resolve } from "node:path";
 import { packExtension, unpackExtension } from "@anthropic-ai/mcpb";
 import {
   checkOutsideGit,
@@ -58,10 +67,12 @@ export async function buildInternal(
   deps: BuildDeps,
 ): Promise<{ out: string; sha256: string }> {
   const tag = checkTag(input.tag);
-  const out = input.out ?? "";
-  if (!out.endsWith(".mcpb")) {
+  if (!(input.out ?? "").endsWith(".mcpb")) {
     throw new RefusalError("Refused: OUT must name the bundle to write, ending in .mcpb.");
   }
+  // Resolved once, as mcpb's packExtension resolves it (`..` taken as text),
+  // so the path checked, written and read back is one path.
+  const out = resolve(input.out ?? "");
   if (lstatSync(out, { throwIfNoEntry: false }) !== undefined) {
     throw new RefusalError(`Refused: OUT ${out} already exists; choose a new path.`);
   }
@@ -102,16 +113,21 @@ export async function buildInternal(
     if (!(await packExtension({ extensionPath: dir, outputPath: out, silent: true }))) {
       throw new RefusalError("Refused: mcpb could not pack the internal bundle.");
     }
-    const written = readFileSync(out);
-    const packed = checkedEntryNames(written).sort();
-    const expected = [...names, STAGED_CONFIG].sort();
-    if (packed.length !== expected.length || packed.some((name, i) => name !== expected[i])) {
+    try {
+      chmodSync(out, 0o600); // it holds the team config
+      const written = readFileSync(out);
+      const packed = checkedEntryNames(written).sort();
+      const expected = [...names, STAGED_CONFIG].sort();
+      if (packed.length !== expected.length || packed.some((name, i) => name !== expected[i])) {
+        throw new RefusalError(
+          "Refused: the repacked bundle's entries are not the public ones plus the team config.",
+        );
+      }
+      return { out: realpathSync(out), sha256: sha256(written) };
+    } catch (err) {
       rmSync(out, { force: true });
-      throw new RefusalError(
-        "Refused: the repacked bundle's entries are not the public ones plus the team config.",
-      );
+      throw err;
     }
-    return { out: realpathSync(out), sha256: sha256(written) };
   } finally {
     rmSync(staging, { recursive: true, force: true });
   }
