@@ -10,13 +10,11 @@ and stay 0.x until milestone M4, then 1.0.0.
 - **Added:** a Claude Desktop bundle (`.mcpb`), attached unsigned to the
   GitHub release with its SHA-256 in the release notes. Install it by
   double-click; Desktop asks for the Freshdesk domain and API key, and
-  optionally for the team file and the export folder.
+  optionally for the team file and the export folder, which may be left
+  empty.
 - **Added:** `docs/guida-operatore.md`, the operator guide in Italian:
   installing the bundle, getting the API key, and every tool of `core`,
   `write` and `send`.
-- **Fixed:** an optional Desktop field left empty no longer stops the
-  server: `FRESHDESK_MCP_CONFIG` or `FRESHDESK_EXPORT_DIR` equal to exactly
-  `${user_config.<its field>}` is taken as unset.
 - **Added:** `add_public_note` in `send`: a public note (`private: false`) on
   a ticket, in two calls as `reply_to_ticket`. No recipient, `private`,
   `notify_emails`, `user_id` or `incoming` input; the requester can see the
@@ -41,6 +39,8 @@ and stay 0.x until milestone M4, then 1.0.0.
 - **Added:** `add_note` in `write`: a private note on a ticket, always
   private, notifying agents named by id (looked up with `list_agents`). It
   returns the note's id and the agent ids notified, never an email address.
+  If Freshdesk answers that the note is public (`private: false`), it
+  returns an error naming the `note_id`: check the note on the ticket.
 - **Added:** `categorize_tickets` in `write`: the ticket type and custom
   fields on up to 50 tickets, previewed first (current and new values, and
   a `preview_id`), then applied with `confirm: true`, one ticket at a time,
@@ -59,9 +59,6 @@ and stay 0.x until milestone M4, then 1.0.0.
   nothing to assign, only the note is written. If the assignment fails after
   the note, the error gives the note's id; the note stays and nothing is
   retried. No email address in its output.
-- **Changed:** `add_note` now returns an error naming the `note_id` when
-  Freshdesk answers that the note is public (`private: false`): the note
-  must be checked on the ticket.
 
 ## 0.3.1 (2026-11-25)
 
