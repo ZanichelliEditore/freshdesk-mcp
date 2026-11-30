@@ -62,10 +62,19 @@ OD-26. For the others the planner's proposal was the starting point; this
 RFC answers each, and the owner accepted every answer as written on
 2026-11-26 ("The owner's decisions (2026-11-26)").
 
-### API assumptions, all unchecked
+### API assumptions
 
-None of these has been checked against Freshdesk; they come from the
-planner's and reviewers' knowledge of the v2 API, not from this repo or a
+**Checked (pointer added 2026-11-30, "Amendments"):** A1 yes, A2 yes, A3
+yes, A4 yes, A6 yes (2026-11-26, `docs/tasks/T-087-m3-real-account-run.md`
+"Done"); A5 partial there, then answered (2026-11-27,
+`docs/tasks/T-100-a5-follow-up.md` "Done"): a forward quoted the
+description only, no conversation and no private note (OD-29: no), and a
+reply left an Open ticket Open. Each result holds for the endpoint, keys
+and account configuration those runs used; values in `docs/private/`
+only. The text below is the assumptions as written before the runs.
+
+When this RFC was accepted, none of these had been checked against
+Freshdesk; they came from the planner's and reviewers' knowledge of the v2 API, not from this repo or a
 probe. T-087 records each as yes or no (values in `docs/private/`). Where
 the design leans on one, the section says so.
 
@@ -157,6 +166,12 @@ What the design must stop, and what it cannot.
    CCs". The previous RFC's consequence "SPEC §9's 'reply goes only to the
    requester' holds for M3 without a further check" is corrected here: it
    holds for the `to`, not for the ticket's CCs.
+
+   **Accepted (owner, 2026-11-27; "Amendments", 2026-11-30).** T-087's A4
+   run showed the copy. The owner accepted ticket CCs copied on a reply,
+   and a later reply possibly copying a forward's recipients left in
+   `fwd_emails` (not tested), as standard Freshdesk behaviour. The fact above stands; the tools no longer repeat it in
+   their text, which widens threats 1 and 2 ("Amendments").
 
 4. **A tool's mistake or a cast** (the previous RFC's threat model): an
    extra key, a wrong recipient field, a `confirm` that is truthy but not
@@ -251,6 +266,9 @@ twice on its own (threat 1).
 - The reply tool's description and the "Not sent" text say "Freshdesk may
   also copy the ticket's existing CC addresses, which this tool does not
   check" (new line for T-083's and T-084's acceptance, below).
+  **Superseded (owner, 2026-11-27; "Amendments", 2026-11-30):** the
+  sentence is dropped from every tool text; the fact is kept here,
+  accepted.
 - **The A4 test (owner, 2026-11-26: yes).** One T-087 reply run on an
   `mcp-test` ticket whose only ticket-level CC is an allow-listed
   internal mailbox records whether Freshdesk copied the CC. T-086's
@@ -280,8 +298,11 @@ twice on its own (threat 1).
 Rejected by the owner: (b) list the ticket's CCs in "Not sent", and (c)
 refuse a reply when any ticket CC is off the list (one GET per reply,
 the planner's proposal). The owner chose the simpler path and its stated
-consequence; (c) remains the change to make if T-087 or use shows the
-copies matter.
+consequence. (c) was to be the change to make if T-087 or use showed the
+copies matter. T-087's A4 run (2026-11-26) showed that Freshdesk copies
+them, so the condition was met; the owner declined (c) on 2026-11-27 and
+accepted the copies as standard Freshdesk behaviour ("Amendments",
+2026-11-30).
 
 Rejected by this RFC: a separate `reply_cc_allow_list` key. Nobody asked
 for it, and one list of internal addresses is one thing to review.
@@ -393,7 +414,8 @@ ticket id and a body; its payload is exactly `{ body, private: false }`
 (OD-24). It has no recipient input, so the allow-list has nothing to
 check; its `send_id` binds an empty recipient list. Who it reaches is the
 requester, by Freshdesk's notification if enabled on the account, and,
-like a reply, possibly the ticket's CCs (threat 3). SPEC §8.2's sentence
+like a reply, possibly the ticket's CCs (threat 3; accepted, owner,
+2026-11-27, "Amendments"). SPEC §8.2's sentence
 "designed in M3 with confirm and allow-list" becomes "built in M3, with
 confirm; it has no recipient input".
 
@@ -412,7 +434,9 @@ What the owner rejected: (b) designed only, T-088 left `proposed`.
   retry except 429 (T-014: a 429 was not processed).
 - "Not sent": names the caller's recipients and "the ticket's requester",
   never the requester's address (the server does not read it, OD-21);
-  plus OD-21's CC sentence for a reply and a public note.
+  plus OD-21's CC sentence for a reply and a public note (dropped by the
+  owner, 2026-11-27, "Amendments", 2026-11-30; the ticket's CCs may still
+  receive the send, accepted).
 - Refusals' `errors[]` scrub any word holding an at sign, as `add_note`.
 
 Rejected: echoing the addresses sent to (a 400's field message or the
@@ -428,7 +452,8 @@ the requester's email is on the allow-list and the four CC fields are
 empty, except OD-21's one A4 opt-in; a forward only to allow-listed
 addresses from the private team file, and only on a ticket whose four CC
 fields are empty, refused otherwise, since a forward too may copy them
-(A2 and A5 unchecked); each
+(A2 and A5 unchecked when written; A2 yes, T-087, and A5 answered,
+T-100, pointer under "API assumptions", 2026-11-30); each
 send in two steps (mint, then confirm). Details are T-086's.
 
 Rejected: (a) cases in `smoke-write` (a typo in `CASE=` would mail).
@@ -439,7 +464,9 @@ A forward sends the ticket's content to allow-listed internal addresses:
 that is C4's purpose, accepted. `include_original_attachments: false` is
 forced by the core. The tool's description says the ticket's content,
 possibly its conversation, leaves Freshdesk (A5; whether private notes
-are included is unchecked, recorded at T-087).
+are included is unchecked, recorded at T-087). Answered no for one
+forward (T-100, 2026-11-27); the description keeps its conservative
+wording (T-100 "Open doubts").
 
 Rejected: forwarding attachments (files no prompt shows); a forward that
 quotes nothing (Freshdesk's forward endpoint decides what it quotes,
@@ -569,6 +596,10 @@ answers:
   mailbox (A4)".
 - §13's M3 row only by the owner's word on OD-31.
 
+The §8.2 reply and public-note rows and the §9 recipients row keep
+the ticket-CC fact, marked accepted (owner, 2026-11-27; "Amendments",
+2026-11-30).
+
 ### Rows this RFC governs
 
 At acceptance (2026-11-26), T-080 to T-088's acceptance lines were
@@ -589,7 +620,9 @@ re-checked and left unchanged. What changed:
 - T-083, T-084, T-085 and T-088: the "Not sent" text and each send tool's
   description put the ticket id first and ask the user to check it is the
   ticket they mean (threat 1); the reply's and the public note's carry
-  OD-21's CC sentence.
+  OD-21's CC sentence. T-101 (2026-11-30) supersedes this CC-sentence
+  clause in T-083's, T-084's and T-088's acceptance; their `done` lines
+  stay as history ("Amendments").
 - T-086: the A4 opt-in of OD-21 (one flag, reply only, one allow-listed
   ticket CC that is not the requester, no `cc` of the reply's own; every
   other CC case refuses; the requester check still holds under the flag;
@@ -657,6 +690,55 @@ Given via the orchestrator on 2026-11-26:
   refusal is the server's answer to the request, not an unknown outcome;
   reporting it `may_have_been_sent` would weaken the signal for the cases
   that are); every 4xx (the same, for 400, 405, 415 and the rest).
+- **2026-11-30, owner (decided 2026-11-27 in the T-100 session; answers
+  of 2026-11-30 at `/decompose T-101`), text only: A4 accepted, the CC
+  sentence dropped.** T-087's A4 run (2026-11-26) showed that Freshdesk
+  copies a ticket's existing CCs on a reply sent with an empty `cc`
+  (`docs/tasks/T-087-m3-real-account-run.md` "Done"). The owner accepted
+  this on 2026-11-27 as standard Freshdesk behaviour that operators know,
+  and asked for the warning text to go. The same acceptance covers
+  `fwd_emails`: a forward leaves its recipients on the ticket, and a
+  later reply may copy them (not tested; T-100's open doubt, answered
+  here). Whether a public note notifies ticket CCs is not checked either
+  (T-087 "Open doubts"); it is accepted on the same terms.
+  - **Dropped:** OD-21's sentence "Freshdesk may also copy the ticket's
+    existing CC addresses, which this tool does not check." from the
+    "Not sent" text and from `reply_to_ticket`'s and `add_public_note`'s
+    descriptions (T-101).
+  - **Kept, marked accepted:** the recipient fact in threat 3, OD-21,
+    OD-26, OD-27's "Not sent" bullet, "SPEC wording at acceptance",
+    Consequences, and SPEC §8.2 and §9. Only its appearance in tool text
+    goes.
+  - **OD-21 (c):** its condition ("if T-087 or use shows the copies
+    matter") was met by T-087's A4 run; the owner declined (c) on
+    2026-11-27. OD-21's clause is reworded to say so.
+  - **Residual risk:** with the sentence gone, the person approving a
+    reply or a public note gets no prompt that ticket CCs off the
+    allow-list, and `fwd_emails`, may also receive the body. This widens
+    threats 1 and 2: a body steered by ticket text, or a send under
+    "always allow", reaches every ticket CC unseen. This includes the
+    server's own forward: a `forward_ticket` then a `reply_to_ticket` on
+    the same ticket may show the forward's internal recipients to the
+    requester and copy them on the reply (not tested). Accepted by the
+    owner; not mitigated in code.
+  - **Rows:** T-101 supersedes the CC-sentence clause of T-083's,
+    T-084's and T-088's acceptance ("Rows this RFC governs"); their
+    `done` lines stay as history.
+  - **Body edit:** the "API assumptions, all unchecked" header is
+    replaced by a dated yes/no pointer to the results: A1 to A6 to
+    T-087's "Done", A5 and OD-29 to T-100's "Done"; no account value.
+  - **The core is unchanged:** no send entry reads ticket CCs or
+    `fwd_emails`, before or after; `src/core` is not touched. The
+    sentence lives in `src/tools/confirm.ts` and the two tools'
+    descriptions, outside the core.
+  - **Rejected:** keep the warning (the owner judged it noise for
+    operators who know Freshdesk's CC behaviour); list the ticket's CCs in
+    "Not sent" (OD-21 (b)) or refuse a reply when any ticket CC is off
+    the list (OD-21 (c)), each one more GET per send, and (c) a change to
+    the core; declined again, now with A4's evidence (owner, 2026-11-27);
+    drop the sentence from the per-call text but keep one line in the
+    README or the operator guide (the owner's answer of 2026-11-30 drops
+    it there too).
 
 ## Consequences
 
@@ -687,7 +769,9 @@ Given via the orchestrator on 2026-11-26:
     guards them, and it shows a ticket id, not a person;
   - a user who sets "always allow" (threat 2);
   - **the ticket's existing CCs on a reply or a public note (threat 3,
-    OD-21)**: they may receive it, unchecked;
+    OD-21)**: they may receive it, unchecked; accepted (owner,
+    2026-11-27), with `fwd_emails`, and no longer named in the tools'
+    text ("Amendments", 2026-11-30);
   - Freshdesk's own additions to a sent mail (an agent signature, a
     status change on reply, A5) and automations a send fires on a
     production ticket;
@@ -767,3 +851,12 @@ resolved by wording or by a check that adds no mechanism.
 
 Parked from the scoped round, with its other notes, in
 `docs/improvements.md`.
+
+`rfc-reviewer`, 2026-11-30, on the "Amendments" entry of 2026-11-30
+(T-101): no high finding; two medium, four low, all resolved by wording,
+no mechanism changed: the residual risk names the server's own
+forward-then-reply case; threat 3 marks `fwd_emails` not tested; OD-28's
+and OD-29's "unchecked" carry dated answers; the public note's ticket-CC
+notification is stated not checked; (c) "declined again, with A4's
+evidence"; the README-or-guide-only alternative is rejected by the
+owner's 2026-11-30 answer.

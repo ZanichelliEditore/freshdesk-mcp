@@ -137,6 +137,9 @@ once; no ticket-level CC; group set). Ids, addresses and mail text in
   behaviour; whether it covers this too is the owner's call. Checking it
   needs a smoke-script opt-in for a non-empty `fwd_emails`, a change to
   T-086's guard, so through `/rfc`.
+  **Closed (2026-11-30):** the owner's 2026-11-27 acceptance covers
+  `fwd_emails`, not tested (RFC `2026-11-26-send-safety-core`,
+  "Amendments", 2026-11-30 entry; T-101).
 - **A4 decided (owner, 2026-11-27, in the T-100 session):** ship with
   ticket CCs copied on a reply accepted, as standard Freshdesk behaviour
   operators know; the owner also wants the CC warning text dropped. The
@@ -149,6 +152,9 @@ once; no ticket-level CC; group set). Ids, addresses and mail text in
 - The send RFC's A5 lines and its "If A5's private-note question answers
   yes" sentence are now answered and stale; a dated pointer is left to a
   `/rfc` amendment (T-101 could carry it), not written here.
+  **Closed (2026-11-30):** the RFC's "API assumptions" now opens with a
+  dated yes/no pointer to T-087's and this file's "Done" ("Amendments",
+  2026-11-30 entry; T-101).
 - On the second ticket the status was read at 09:53, before the restore
   from spam at 09:54; the log has no status-change entry, so it was
   Aperto at the reply.

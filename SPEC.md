@@ -286,9 +286,9 @@ costs in API calls when it is more than one.
 
 | Tool | Purpose |
 |---|---|
-| `reply_to_ticket` | public reply to the requester; `confirm: true` and the `send_id` from a first call required (§9); `cc` only from the allow-list, no `to` or `bcc`; Freshdesk may copy the ticket's existing CCs |
+| `reply_to_ticket` | public reply to the requester; `confirm: true` and the `send_id` from a first call required (§9); `cc` only from the allow-list, no `to` or `bcc`; Freshdesk may copy the ticket's existing CCs (and a forward's recipients left in `fwd_emails`): accepted as standard Freshdesk behaviour (owner, 2026-11-27, RFC `2026-11-26-send-safety-core` "Amendments") |
 | `forward_ticket` | forward to allow-listed internal addresses (internal teams); `confirm: true` and the `send_id` required (§9); `to` and `cc` must match the allow-list (e.g. `@example.com`), others refused; the ticket's content leaves Freshdesk |
-| `add_public_note` | public note (`private: false`) on a ticket; `confirm: true` and the `send_id` required (§9); no recipient input; the requester, and possibly the ticket's existing CCs, can see it and may be emailed |
+| `add_public_note` | public note (`private: false`) on a ticket; `confirm: true` and the `send_id` required (§9); no recipient input; the requester, and possibly the ticket's existing CCs, can see it and may be emailed (the CCs accepted, owner, 2026-11-27, RFC `2026-11-26-send-safety-core` "Amendments") |
 
 A public note (`private: false`) is `send`'s too (owner, 2026-11-25, RFC
 `2026-11-25-write-safety-core`): it can reach the requester, so it is
@@ -332,7 +332,7 @@ tests, land with the toolset that first uses them (M5+).
 | Writes need the `write` toolset enabled; customer/outside sends need `send` | config |
 | `reply_to_ticket`, `forward_ticket`, `add_public_note`: **confirm-by-argument with a `send_id`** — without `confirm: true` the tool sends nothing and returns "Not sent. Show the user the exact text and recipients; call again with `confirm: true` and this `send_id` only after they approve.", with a `send_id` bound to the tool, the ticket, the body and the recipients (HMAC, per-process key, 15 minutes); a send needs `confirm: true` and a matching `send_id`, and each `send_id` sends at most once (owner, 2026-11-26, RFC `2026-11-26-send-safety-core`) | the write path (confirm, `send_id`); `confirm.ts` (the "Not sent" text) |
 | Bulk changes: preview → `preview_id` → confirm; a ticket added or a field changed invalidates the preview; a confirm of any subset of the previewed tickets, each with its previewed fields, keeps it, which is how the tickets a cut left not attempted are applied (owner, 2026-11-25, PLAN OD-13); with no server state (OD-15) a repeat confirm within its 15 minutes re-sends identical values | `categorize_tickets` |
-| Forward `to` and `cc`, and reply `cc`, only from the allow-list, at most 10 recipients per send, no `bcc`; a reply goes to the ticket's requester and whoever Freshdesk copies on it (the ticket's existing CCs, not checked: RFC `2026-11-26-send-safety-core`, OD-21); the tool adds only allow-listed CCs | the write path; the list from the team file |
+| Forward `to` and `cc`, and reply `cc`, only from the allow-list, at most 10 recipients per send, no `bcc`; a reply goes to the ticket's requester and whoever Freshdesk copies on it (the ticket's existing CCs, not checked: RFC `2026-11-26-send-safety-core`, OD-21; accepted as standard Freshdesk behaviour, with `fwd_emails`, owner, 2026-11-27, the RFC's "Amendments"); the tool adds only allow-listed CCs | the write path; the list from the team file |
 | Notes written by `write` are private, always: no `private` input, the core sets it; a public note is a `send` capability (M3) | the write path (`add_note`, `hand_off_draft`) |
 | No secret or ticket content in logs; stderr logs method, path template, status, duration only | `http.ts` |
 

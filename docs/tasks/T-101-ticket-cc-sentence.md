@@ -2,7 +2,7 @@
 
 - **Type:** build
 - **Phase:** M3
-- **Status:** todo (2026-11-30)
+- **Status:** doing (2026-11-30)
 - **Depends on:** T-100
 - **Created:** 2026-11-30
 
